@@ -220,22 +220,22 @@ export function TakatsoChatCard({
 
   return (
     <div
-      className="relative w-full rounded-[24px] border border-white/80 bg-[#FAF9F7]/92 p-4 sm:p-5 backdrop-blur-md shadow-[0_24px_48px_-12px_rgba(24,24,27,0.16)]"
+      className="relative w-full rounded-[24px] border border-white/80 bg-[#FAF9F7]/92 p-3.5 sm:p-5 backdrop-blur-md shadow-[0_24px_48px_-12px_rgba(24,24,27,0.16)]"
       aria-label="Takatso interactive property search preview"
     >
       {/* Card Header */}
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+      <div className="mb-3.5 flex items-center justify-between gap-2 sm:mb-4 sm:gap-3">
+        <div className="flex min-w-0 items-center gap-2">
           <span
-            className="h-2.5 w-2.5 rounded-full bg-[#22C55E] ring-4 ring-[#22C55E]/15"
+            className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#22C55E] ring-4 ring-[#22C55E]/15"
             aria-hidden="true"
           />
-          <span className="text-[13px] font-semibold tracking-tight text-ink">
+          <span className="truncate text-[12px] font-semibold tracking-tight text-ink sm:text-[13px]">
             Takatso — Real Estate Intelligence
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[12px] font-medium text-secondary">
+        <div className="flex shrink-0 items-center gap-1.5 text-[11.5px] font-medium text-secondary sm:text-[12px]">
           {/* Animated Waveform Icon */}
           <span className="inline-flex h-3.5 items-center gap-[2px]" aria-hidden="true">
             {[0.5, 1, 0.7, 0.4].map((scale, i) => (
@@ -270,12 +270,12 @@ export function TakatsoChatCard({
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
-        className="mb-3.5 flex items-start justify-end gap-2.5"
+        className="mb-3.5 flex items-start justify-end gap-2 sm:gap-2.5"
       >
-        <div className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-subtle bg-surface text-secondary shadow-2xs">
-          <User className="h-4 w-4" aria-hidden="true" />
+        <div className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-subtle bg-surface text-secondary shadow-2xs sm:h-8 sm:w-8">
+          <User className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
         </div>
-        <div className="max-w-[85%] rounded-2xl rounded-tr-sm border border-subtle/60 bg-surface-muted px-3.5 py-2.5 text-[13px] leading-snug text-ink">
+        <div className="max-w-[88%] rounded-2xl rounded-tr-sm border border-subtle/60 bg-surface-muted px-3 py-2 text-[12.5px] leading-snug text-ink sm:max-w-[85%] sm:px-3.5 sm:py-2.5 sm:text-[13px]">
           “{userPrompt}”
         </div>
       </motion.div>
@@ -585,7 +585,7 @@ export function TakatsoChatCard({
           type="button"
           onClick={handleShowMoreOptions}
           aria-label="Show more property options"
-          className="rounded-full border border-subtle bg-surface-muted/80 px-3 py-1.5 text-[11.5px] font-medium text-ink transition-colors hover:border-terracotta/50 hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+          className="rounded-full border border-subtle bg-surface px-3 py-1.5 text-[11.5px] font-medium text-ink shadow-2xs transition-colors hover:border-terracotta/50 hover:bg-surface-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
         >
           {propertyIndex === 0 ? "Show more options" : "Back to top match"}
         </button>
@@ -593,10 +593,10 @@ export function TakatsoChatCard({
           type="button"
           onClick={handleWhatsNearby}
           aria-label="Check what is nearby this property"
-          className={`rounded-full border px-3 py-1.5 text-[11.5px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
+          className={`rounded-full border px-3 py-1.5 text-[11.5px] font-medium shadow-2xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
             viewMode === "nearby"
               ? "border-terracotta bg-terracotta/10 text-terracotta"
-              : "border-subtle bg-surface-muted/80 text-ink hover:border-terracotta/50 hover:bg-surface"
+              : "border-subtle bg-surface text-ink hover:border-terracotta/50 hover:bg-surface-muted/60"
           }`}
         >
           What&apos;s nearby?
@@ -605,10 +605,10 @@ export function TakatsoChatCard({
           type="button"
           onClick={handleChangeCriteria}
           aria-label="Change search criteria"
-          className={`rounded-full border px-3 py-1.5 text-[11.5px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
+          className={`rounded-full border px-3 py-1.5 text-[11.5px] font-medium shadow-2xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
             viewMode === "criteria"
               ? "border-terracotta bg-terracotta/10 text-terracotta"
-              : "border-subtle bg-surface-muted/80 text-ink hover:border-terracotta/50 hover:bg-surface"
+              : "border-subtle bg-surface text-ink hover:border-terracotta/50 hover:bg-surface-muted/60"
           }`}
         >
           Change criteria

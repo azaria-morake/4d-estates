@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { X } from "lucide-react";
-import { LogoLockup, SouthAfricaFlag } from "./BrandMarks";
+import { LogoLockup, SocialIcons, SouthAfricaFlag } from "./BrandMarks";
 
 type PolicyTopic = "Privacy Policy" | "Terms of Service" | "POPIA Compliance" | "Contact";
 
@@ -22,21 +22,21 @@ export function Footer() {
 
   return (
     <footer id="footer" className="border-t border-subtle bg-canvas py-8">
-      <div className="mx-auto max-w-[1280px] px-6 lg:px-12">
-        <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center lg:gap-4">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-12">
+        <div className="flex flex-col items-start justify-between gap-5 lg:flex-row lg:items-center lg:gap-4">
           {/* 1. Logo Lockup */}
           <a
             href="#hero-demo"
             className="inline-flex shrink-0 items-center text-ink"
             aria-label="4D Estates back to top"
           >
-            <LogoLockup className="h-7 w-auto" />
+            <LogoLockup className="h-6 w-auto sm:h-7" />
           </a>
 
           <div className="hidden h-7 w-px bg-subtle lg:block" aria-hidden="true" />
 
           {/* 2. Tagline */}
-          <p className="max-w-[240px] text-[11.5px] leading-snug text-secondary">
+          <p className="max-w-[260px] text-[12px] leading-snug text-secondary lg:max-w-[240px] lg:text-[11.5px]">
             The first three dimensions show you the house. The fourth dimension
             makes it yours.
           </p>
@@ -45,7 +45,7 @@ export function Footer() {
 
           {/* 3. Legal Links */}
           <nav
-            className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] font-medium text-ink"
+            className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[11px] font-medium text-ink sm:gap-x-3 sm:text-[12px]"
             aria-label="Legal and compliance"
           >
             {(
@@ -75,71 +75,20 @@ export function Footer() {
 
           <div className="hidden h-7 w-px bg-subtle lg:block" aria-hidden="true" />
 
-          {/* 4. Social Icons */}
-          <div className="flex items-center gap-3.5 text-ink" aria-label="Social media">
-            {/* X */}
-            <a
-              href="https://x.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="4D Estates on X"
-              className="opacity-80 transition-opacity hover:opacity-100"
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
-            </a>
+          {/* 4 & 5. Social Icons + Localization Badge */}
+          <div className="flex w-full items-center justify-between gap-3 pt-1 lg:w-auto lg:justify-end lg:gap-4 lg:pt-0">
+            <SocialIcons className="gap-3.5" />
 
-            {/* YouTube */}
-            <a
-              href="https://youtube.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="4D Estates on YouTube"
-              className="opacity-80 transition-opacity hover:opacity-100"
-            >
-              <svg viewBox="0 0 24 24" className="h-4.5 w-4.5 fill-current" aria-hidden="true">
-                <path d="M21.582 6.186a2.506 2.506 0 0 0-1.768-1.768C18.254 4 12 4 12 4s-6.254 0-7.814.418A2.506 2.506 0 0 0 2.418 6.186C2 7.746 2 12 2 12s0 4.254.418 5.814a2.506 2.506 0 0 0 1.768 1.768C5.746 20 12 20 12 20s6.254 0 7.814-.418a2.506 2.506 0 0 0 1.768-1.768C22 16.254 22 12 22 12s0-4.254-.418-5.814zM10 15.464V8.536L16 12l-6 3.464z" />
-              </svg>
-            </a>
+            <div className="hidden h-7 w-px bg-subtle lg:block" aria-hidden="true" />
 
-            {/* LinkedIn */}
-            <a
-              href="https://linkedin.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="4D Estates on LinkedIn"
-              className="opacity-80 transition-opacity hover:opacity-100"
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
-                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-              </svg>
-            </a>
-
-            {/* Instagram */}
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="4D Estates on Instagram"
-              className="opacity-80 transition-opacity hover:opacity-100"
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
-                <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
-              </svg>
-            </a>
-          </div>
-
-          <div className="hidden h-7 w-px bg-subtle lg:block" aria-hidden="true" />
-
-          {/* 5. Localization Badge */}
-          <div className="flex items-center gap-3">
-            <span className="text-left text-[11.5px] leading-tight text-secondary lg:text-right">
-              Built for a smarter,
-              <br />
-              safer South Africa.
-            </span>
-            <SouthAfricaFlag className="h-4 w-6 shrink-0" />
+            <div className="flex items-center gap-2.5 rounded-xl border border-subtle bg-surface px-3 py-1.5 lg:flex-row-reverse lg:gap-3 lg:border-0 lg:bg-transparent lg:p-0">
+              <SouthAfricaFlag className="h-4 w-6 shrink-0" />
+              <span className="text-left text-[10.5px] leading-tight text-secondary sm:text-[11.5px] lg:text-right">
+                Built for a smarter,
+                <br />
+                safer South Africa.
+              </span>
+            </div>
           </div>
         </div>
       </div>

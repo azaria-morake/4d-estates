@@ -183,7 +183,7 @@ export function ArchitecturalWireframe({ className = "" }: { className?: string 
 export function BrokerageLogos() {
   return (
     <div
-      className="flex flex-wrap items-center justify-start lg:justify-end gap-x-7 gap-y-4 text-ink"
+      className="grid w-full grid-cols-3 items-center justify-items-center gap-x-4 gap-y-5 text-ink lg:flex lg:w-auto lg:flex-wrap lg:justify-end lg:gap-x-7 lg:gap-y-4"
       aria-label="Brokerage networks"
     >
       {/* RE/MAX */}
@@ -192,7 +192,7 @@ export function BrokerageLogos() {
       </span>
 
       {/* Pam Golding Properties */}
-      <span className="inline-flex flex-col items-center leading-none opacity-65 transition-opacity hover:opacity-100 select-none">
+      <span className="inline-flex flex-col items-center text-center leading-none opacity-65 transition-opacity hover:opacity-100 select-none">
         <span className="font-serif text-[12px] font-semibold tracking-[0.08em] uppercase">
           Pam Golding
         </span>
@@ -207,7 +207,7 @@ export function BrokerageLogos() {
       </span>
 
       {/* Sotheby's International Realty */}
-      <span className="inline-flex flex-col items-start leading-none opacity-65 transition-opacity hover:opacity-100 select-none">
+      <span className="inline-flex flex-col items-center text-center leading-none opacity-65 transition-opacity hover:opacity-100 select-none lg:items-start lg:text-left">
         <span className="font-serif text-[15px] font-medium tracking-tight">
           Sotheby&apos;s
         </span>
@@ -217,7 +217,7 @@ export function BrokerageLogos() {
       </span>
 
       {/* Rawson Properties */}
-      <span className="inline-flex flex-col items-center leading-none opacity-65 transition-opacity hover:opacity-100 select-none">
+      <span className="inline-flex flex-col items-center text-center leading-none opacity-65 transition-opacity hover:opacity-100 select-none">
         <span className="font-display text-[14px] font-extrabold tracking-[0.06em] uppercase">
           RAWSON
         </span>
@@ -227,14 +227,72 @@ export function BrokerageLogos() {
       </span>
 
       {/* Chas Everitt */}
-      <span className="inline-flex flex-col items-center leading-none opacity-65 transition-opacity hover:opacity-100 select-none">
+      <span className="inline-flex flex-col items-center text-center leading-none opacity-65 transition-opacity hover:opacity-100 select-none">
         <span className="font-serif text-[12.5px] font-semibold tracking-[0.08em] uppercase">
           Chas Everitt
         </span>
-        <span className="mt-0.5 text-[7px] font-medium tracking-[0.13em] uppercase text-secondary">
+        <span className="mt-0.5 text-[6.5px] sm:text-[7px] font-medium tracking-[0.1em] sm:tracking-[0.13em] uppercase text-secondary">
           International Property Group
         </span>
       </span>
+    </div>
+  );
+}
+
+export function SocialIcons({ className = "gap-3.5" }: { className?: string }) {
+  return (
+    <div className={`flex items-center text-ink ${className}`} aria-label="Social media">
+      {/* X */}
+      <a
+        href="https://x.com"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="4D Estates on X"
+        className="opacity-80 transition-opacity hover:opacity-100"
+      >
+        <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+        </svg>
+      </a>
+
+      {/* YouTube */}
+      <a
+        href="https://youtube.com"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="4D Estates on YouTube"
+        className="opacity-80 transition-opacity hover:opacity-100"
+      >
+        <svg viewBox="0 0 24 24" className="h-4.5 w-4.5 fill-current" aria-hidden="true">
+          <path d="M21.582 6.186a2.506 2.506 0 0 0-1.768-1.768C18.254 4 12 4 12 4s-6.254 0-7.814.418A2.506 2.506 0 0 0 2.418 6.186C2 7.746 2 12 2 12s0 4.254.418 5.814a2.506 2.506 0 0 0 1.768 1.768C5.746 20 12 20 12 20s6.254 0 7.814-.418a2.506 2.506 0 0 0 1.768-1.768C22 16.254 22 12 22 12s0-4.254-.418-5.814zM10 15.464V8.536L16 12l-6 3.464z" />
+        </svg>
+      </a>
+
+      {/* LinkedIn */}
+      <a
+        href="https://linkedin.com"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="4D Estates on LinkedIn"
+        className="opacity-80 transition-opacity hover:opacity-100"
+      >
+        <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
+          <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+        </svg>
+      </a>
+
+      {/* Instagram */}
+      <a
+        href="https://instagram.com"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="4D Estates on Instagram"
+        className="opacity-80 transition-opacity hover:opacity-100"
+      >
+        <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
+          <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
+        </svg>
+      </a>
     </div>
   );
 }

@@ -34,7 +34,10 @@ export function LandingPageClient() {
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
-      <Navbar />
+      <Navbar
+        onSelectCohortRole={handleSelectCohortRole}
+        onStartConversation={handleStartConversation}
+      />
       <main className="flex-1">
         <HeroSection
           focusTrigger={chatFocusTrigger}
