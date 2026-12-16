@@ -41,7 +41,6 @@ export function LandingPageClient() {
       <main className="flex-1">
         <HeroSection
           focusTrigger={chatFocusTrigger}
-          onStartConversation={handleStartConversation}
           onWatchExperience={() => setIsWalkthroughOpen(true)}
           onOpenCohort={handleSelectCohortRole}
         />

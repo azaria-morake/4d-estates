@@ -123,19 +123,17 @@ export function TrustAndDimensions() {
           {DIMENSIONS.map((dim) => (
             <article
               key={dim.index}
-              className={`group rounded-[16px] p-3 transition-shadow sm:p-3.5 ${
-                dim.highlighted
-                  ? "border-[1.5px] border-terracotta bg-[#FDF8F6] shadow-[0_8px_24px_-8px_rgba(200,109,81,0.18)]"
-                  : "border border-subtle bg-surface shadow-[0_4px_16px_-8px_rgba(24,24,27,0.06)] hover:shadow-[0_8px_24px_-10px_rgba(24,24,27,0.1)]"
-              }`}
+              className={`group  p-3 transition-shadow sm:p-3.5 ${dim.highlighted
+                ? "border-[1.5px] border-terracotta bg-[#FDF8F6] shadow-[0_8px_24px_-8px_rgba(200,109,81,0.18)]"
+                : "border border-subtle bg-surface shadow-[0_4px_16px_-8px_rgba(24,24,27,0.06)] hover:shadow-[0_8px_24px_-10px_rgba(24,24,27,0.1)]"
+                }`}
             >
               {/* Mobile Card Layout (< lg) */}
               <div className="flex h-full flex-col justify-between lg:hidden">
                 <div className="flex items-start justify-between gap-2">
                   <span
-                    className={`font-display text-[22px] font-normal leading-none tracking-tight ${
-                      dim.highlighted ? "text-terracotta" : "text-ink"
-                    }`}
+                    className={`font-display text-[22px] font-normal leading-none tracking-tight ${dim.highlighted ? "text-terracotta" : "text-ink"
+                      }`}
                   >
                     {dim.num}
                   </span>
@@ -144,9 +142,8 @@ export function TrustAndDimensions() {
 
                 <div className="mt-3">
                   <p
-                    className={`font-mono text-[10px] font-semibold uppercase tracking-[0.08em] ${
-                      dim.highlighted ? "text-terracotta" : "text-secondary"
-                    }`}
+                    className={`font-mono text-[10px] font-semibold uppercase tracking-[0.08em] ${dim.highlighted ? "text-terracotta" : "text-secondary"
+                      }`}
                   >
                     {dim.name}
                   </p>
@@ -164,9 +161,8 @@ export function TrustAndDimensions() {
                 <DimensionThumbnail type={dim.type} className="h-[78px] w-[78px]" />
                 <div className="min-w-0">
                   <p
-                    className={`font-mono text-[10.5px] font-bold tracking-[0.06em] ${
-                      dim.highlighted ? "text-terracotta" : "text-ink"
-                    }`}
+                    className={`font-mono text-[10.5px] font-bold tracking-[0.06em] ${dim.highlighted ? "text-terracotta" : "text-ink"
+                      }`}
                   >
                     {dim.index}
                   </p>

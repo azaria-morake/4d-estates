@@ -39,6 +39,7 @@ export function EvaluationCohort({
   const [email, setEmail] = useState("");
   const [location, setLocation] = useState("");
   const [portfolioSize, setPortfolioSize] = useState("");
+  const [website, setWebsite] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<SubmittedState | null>(null);
@@ -64,6 +65,7 @@ export function EvaluationCohort({
     }
 
     setIsSubmitting(true);
+    const utmSource = getUtmSource();
     try {
       const response = await fetch("/api/cohort", {
         method: "POST",
@@ -74,6 +76,8 @@ export function EvaluationCohort({
           email: email.trim(),
           location: activeRole === "home_seeker" ? location : undefined,
           portfolioSize: activeRole === "realtor" ? portfolioSize : undefined,
+          utmSource,
+          website,
         }),
       });
 
@@ -100,7 +104,7 @@ export function EvaluationCohort({
       trackEvent("evaluation_signup_submit", {
         role: activeRole,
         locationOrCapacity,
-        utmSource: getUtmSource(),
+        utmSource,
       });
     } catch {
       setErrorMessage("Network error while submitting. Please try again.");
@@ -208,10 +212,13 @@ export function EvaluationCohort({
                           <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                         </span>
                         <div>
-                          <p className="text-[15.5px] font-semibold leading-relaxed text-ink">
+                          <p className="text-[15.5px] font-semibold leading-snug text-ink">
+                            You&apos;re on the waiting list, {submitted.firstName}.
+                          </p>
+                          <p className="mt-1.5 text-[14px] leading-relaxed text-secondary">
                             {submitted.role === "home_seeker"
-                              ? `You're on the evaluation list, ${submitted.firstName}. Takatso is preparing early access for ${submitted.locationOrCapacity}. Watch your inbox for your personal invite.`
-                              : `Application received, ${submitted.firstName}. Our onboarding team reviews evaluation cohorts weekly and will contact you shortly regarding your portfolio.`}
+                              ? `Keep an eye on your inbox for an email from us with your next steps for ${submitted.locationOrCapacity}. Because we review applications carefully in small cohorts, it may take a little longer to receive a response.`
+                              : "Keep an eye on your inbox for an email from us with your next steps. Because we review each portfolio carefully in small cohorts, it may take a little longer to receive a response."}
                           </p>
                           <button
                             type="button"
@@ -240,6 +247,17 @@ export function EvaluationCohort({
                       className="space-y-3 sm:space-y-4"
                       noValidate
                     >
+                      {/* Honeypot field for bot filtering */}
+                      <input
+                        type="text"
+                        name="website"
+                        value={website}
+                        onChange={(e) => setWebsite(e.target.value)}
+                        tabIndex={-1}
+                        autoComplete="off"
+                        aria-hidden="true"
+                        className="hidden"
+                      />
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-3.5">
                         {/* Field 1 */}
                         <div>

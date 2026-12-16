@@ -22,7 +22,17 @@ yarn-error.log*
 
 # env
 .env*
+!.env.example
+!backend/.env.example
+
+# python backend
+backend/.venv/
+backend/data/
+**/__pycache__/
+*.pyc
+.pytest_cache/
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.vercel

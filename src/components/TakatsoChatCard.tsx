@@ -220,18 +220,15 @@ export function TakatsoChatCard({
 
   return (
     <div
-      className="relative w-full rounded-[24px] border border-white/80 bg-[#FAF9F7]/92 p-3.5 sm:p-5 backdrop-blur-md shadow-[0_24px_48px_-12px_rgba(24,24,27,0.16)]"
+      className="relative w-full rounded-[1px] border border-white/80 bg-[#FAF9F7]/92 p-3.5 sm:p-5 backdrop-blur-md shadow-[0_24px_48px_-12px_rgba(24,24,27,0.16)]"
       aria-label="Takatso interactive property search preview"
     >
       {/* Card Header */}
       <div className="mb-3.5 flex items-center justify-between gap-2 sm:mb-4 sm:gap-3">
         <div className="flex min-w-0 items-center gap-2">
-          <span
-            className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#22C55E] ring-4 ring-[#22C55E]/15"
-            aria-hidden="true"
-          />
+
           <span className="truncate text-[12px] font-semibold tracking-tight text-ink sm:text-[13px]">
-            Takatso — Real Estate Intelligence
+            Takatso: Real Estate Intelligence
           </span>
         </div>
 
@@ -250,11 +247,11 @@ export function TakatsoChatCard({
                 transition={
                   isSearching
                     ? {
-                        duration: 0.5,
-                        repeat: Infinity,
-                        delay: i * 0.1,
-                        ease: "easeInOut",
-                      }
+                      duration: 0.5,
+                      repeat: Infinity,
+                      delay: i * 0.1,
+                      ease: "easeInOut",
+                    }
                     : { duration: 0.2 }
                 }
               />
@@ -506,11 +503,10 @@ export function TakatsoChatCard({
                               key={slot}
                               type="button"
                               onClick={() => setSelectedSlot(slot)}
-                              className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition-colors ${
-                                selectedSlot === slot
-                                  ? "border-terracotta bg-terracotta text-white"
-                                  : "border-subtle bg-surface text-ink hover:border-terracotta/50"
-                              }`}
+                              className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition-colors ${selectedSlot === slot
+                                ? "border-terracotta bg-terracotta text-white"
+                                : "border-subtle bg-surface text-ink hover:border-terracotta/50"
+                                }`}
                             >
                               {slot}
                             </button>
@@ -593,11 +589,10 @@ export function TakatsoChatCard({
           type="button"
           onClick={handleWhatsNearby}
           aria-label="Check what is nearby this property"
-          className={`rounded-full border px-3 py-1.5 text-[11.5px] font-medium shadow-2xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
-            viewMode === "nearby"
-              ? "border-terracotta bg-terracotta/10 text-terracotta"
-              : "border-subtle bg-surface text-ink hover:border-terracotta/50 hover:bg-surface-muted/60"
-          }`}
+          className={`rounded-full border px-3 py-1.5 text-[11.5px] font-medium shadow-2xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${viewMode === "nearby"
+            ? "border-terracotta bg-terracotta/10 text-terracotta"
+            : "border-subtle bg-surface text-ink hover:border-terracotta/50 hover:bg-surface-muted/60"
+            }`}
         >
           What&apos;s nearby?
         </button>
@@ -605,11 +600,10 @@ export function TakatsoChatCard({
           type="button"
           onClick={handleChangeCriteria}
           aria-label="Change search criteria"
-          className={`rounded-full border px-3 py-1.5 text-[11.5px] font-medium shadow-2xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
-            viewMode === "criteria"
-              ? "border-terracotta bg-terracotta/10 text-terracotta"
-              : "border-subtle bg-surface text-ink hover:border-terracotta/50 hover:bg-surface-muted/60"
-          }`}
+          className={`rounded-full border px-3 py-1.5 text-[11.5px] font-medium shadow-2xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${viewMode === "criteria"
+            ? "border-terracotta bg-terracotta/10 text-terracotta"
+            : "border-subtle bg-surface text-ink hover:border-terracotta/50 hover:bg-surface-muted/60"
+            }`}
         >
           Change criteria
         </button>

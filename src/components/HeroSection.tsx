@@ -1,18 +1,16 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight, Briefcase, Home, Play } from "lucide-react";
 import { TakatsoChatCard } from "./TakatsoChatCard";
 import type { CohortRole } from "@/lib/analytics";
 
 export function HeroSection({
   focusTrigger,
-  onStartConversation,
   onWatchExperience,
   onOpenCohort,
 }: {
   focusTrigger: number;
-  onStartConversation: () => void;
   onWatchExperience: () => void;
   onOpenCohort: (role: CohortRole) => void;
 }) {
@@ -68,44 +66,77 @@ export function HeroSection({
             </div>
 
             {/* H1 Display */}
-            <h1 className="font-display text-[28px] font-extrabold uppercase leading-[1.06] tracking-[-0.03em] text-ink min-[390px]:text-[30px] sm:text-[44px] lg:text-[48px] xl:text-[52px]">
-              <span className="block">THE FIRST THREE</span>
-              <span className="block">DIMENSIONS SHOW</span>
-              <span className="block">YOU THE HOUSE.</span>
-              <span className="mt-3.5 block sm:mt-4">THE FOURTH DIMENSION</span>
-              <span className="block">MAKES IT YOURS.</span>
+            <h1 className="font-display text-[25px] font-extrabold uppercase leading-[1.08] tracking-[-0.03em] text-ink min-[390px]:text-[27px] sm:text-[34px] lg:text-[38px] xl:text-[42px]">
+              <span className="block">
+                EXPERIENCE THE NEXT SHIFT IN HOME EVALUATIONS AND BUYING.
+              </span>
+              <span className="mt-3 block text-terracotta sm:mt-3.5">
+                STOP SEARCHING. START CONVERSING.
+              </span>
             </h1>
 
-            {/* Lead Subhead */}
-            <p className="mt-5 text-[16.5px] font-bold leading-snug text-ink sm:mt-6 sm:text-[18px]">
-              Tell Takatso what you want. She’ll bring the home to you.
-            </p>
+            {/* Audience Value Cards */}
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {/* Card 1: For Home Buyers */}
+              <div className="flex flex-col justify-between rounded-[1px] border border-subtle/90  p-4 shadow-[0_8px_24px_-12px_rgba(24,24,27,0.08)] backdrop-blur-sm sm:p-5">
+                <div>
+                  <h2 className="flex items-center gap-2 font-display text-[15.5px] font-bold text-ink">
+                    {/* <Home className="h-4 w-4 shrink-0 text-terracotta" aria-hidden="true" /> */}
+                    <span>For Home Buyers</span>
+                  </h2>
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-secondary">
+                    Skip the endless filters and property grids. Just tell
+                    Takatso, our AI agent, what you’re looking for in your own
+                    words—she’ll match the right homes, show the rooms you care
+                    about first, and book your viewing in seconds.
+                  </p>
+                </div>
 
-            {/* Body Copy */}
-            <p className="mt-3 max-w-[540px] text-[14.5px] leading-relaxed text-ink/85 sm:text-[16px]">
-              Stop scrolling. Describe the life, the light, and the neighborhood
-              you’re looking for in your own words. Takatso scans every property
-              asset, pulls the exact rooms you asked to see, and books viewings
-              in seconds.
-            </p>
+                <button
+                  type="button"
+                  onClick={() => onOpenCohort("home_seeker")}
+                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-terracotta px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-xs transition-colors hover:bg-terracotta-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 sm:w-fit"
+                >
+                  <span>Get Early Access</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
 
-            {/* CTA Group */}
-            <div className="mt-6 flex flex-col items-start gap-2.5 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
-              <button
-                type="button"
-                onClick={onStartConversation}
-                className="inline-flex items-center gap-2.5 rounded-[10px] bg-terracotta px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-sm transition-all hover:bg-terracotta-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-canvas sm:px-6 sm:py-3.5 sm:text-[14.5px]"
-              >
-                <span>Start a Conversation</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+              {/* Card 2: For Realtors & Agents */}
+              <div className="flex flex-col justify-between rounded-[1px] border border-subtle/90 p-4 shadow-[0_8px_24px_-12px_rgba(24,24,27,0.08)] backdrop-blur-sm sm:p-5">
+                <div>
+                  <h2 className="flex items-center gap-2 font-display text-[15.5px] font-bold text-ink">
+                    {/* <Briefcase className="h-4 w-4 shrink-0 text-terracotta" aria-hidden="true" /> */}
+                    <span>For Realtors &amp; Agents</span>
+                  </h2>
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-secondary">
+                    Trade cold lead chasing for ready-to-view buyers. Submit
+                    your property artifacts once, and let Takatso match your
+                    listings with high-intent buyers—delivering briefed viewing
+                    appointments straight to your calendar. Focus on closing,
+                    not chasing.
+                  </p>
+                </div>
 
+                <button
+                  type="button"
+                  onClick={() => onOpenCohort("realtor")}
+                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-terracotta px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-xs transition-colors hover:bg-terracotta-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 sm:w-fit"
+                >
+                  <span>Get Early Access</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {/* Subtle Secondary Walkthrough Trigger */}
+            <div className="mt-4">
               <button
                 type="button"
                 onClick={onWatchExperience}
-                className="inline-flex items-center gap-2.5 rounded-[10px] border border-[#D4D4D8] bg-surface px-5 py-2.5 text-[13.5px] font-semibold text-ink shadow-2xs transition-colors hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-canvas sm:py-3.5 sm:text-[14.5px]"
+                className="inline-flex items-center gap-2 text-[13px] font-semibold text-secondary transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-md px-1 py-1"
               >
-                <Play className="h-3.5 w-3.5 fill-ink text-ink" aria-hidden="true" />
+                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                 <span>Watch the Experience</span>
               </button>
             </div>
