@@ -4,11 +4,22 @@ from typing import Optional
 
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
+from .about_chat_service import (
+    FALLBACK_RATE_LIMIT_REPLY,
+    generate_about_reply,
+    is_rate_limit_error,
+)
 from .config import Settings
 from .email_service import send_early_access_notification
 from .rate_limit import RateLimiter
-from .schemas import EarlyAccessRequest, EarlyAccessResponse
+from .schemas import (
+    AboutChatRequest,
+    AboutChatResponse,
+    EarlyAccessRequest,
+    EarlyAccessResponse,
+)
 from .storage import SignupStore
 
 logging.basicConfig(level=logging.INFO)
@@ -34,10 +45,14 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
         max_requests=settings.rate_limit_max_requests,
         window_seconds=settings.rate_limit_window_seconds,
     )
+    about_limiter = RateLimiter(
+        max_requests=settings.about_chat_rate_limit_max_requests,
+        window_seconds=settings.about_chat_rate_limit_window_seconds,
+    )
 
     application = FastAPI(
-        title="4D Estates Early Access Backend",
-        version="1.0.0",
+        title="4D Estates Early Access & Takatso Backend",
+        version="1.1.0",
     )
 
     application.add_middleware(
@@ -51,6 +66,7 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
     application.state.settings = settings
     application.state.store = store
     application.state.limiter = limiter
+    application.state.about_limiter = about_limiter
 
     @application.get("/health")
     def health() -> dict[str, object]:
@@ -58,6 +74,7 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
             "ok": True,
             "emailProvider": settings.email_provider,
             "recipient": settings.recipient_email,
+            "aboutChatEnabled": bool(settings.gemini_api_key),
         }
 
     @application.post("/api/v1/early-access", response_model=EarlyAccessResponse)
@@ -117,6 +134,61 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
             role=payload.role,
             emailDispatched=email_dispatched,
         )
+
+    @application.post("/api/v1/about-chat", response_model=AboutChatResponse)
+    async def about_chat(
+        payload: AboutChatRequest,
+        request: Request,
+        x_api_key: Optional[str] = Header(default=None),
+    ) -> JSONResponse | AboutChatResponse:
+        if settings.backend_api_key and x_api_key != settings.backend_api_key:
+            raise HTTPException(status_code=401, detail="Unauthorized.")
+
+        client_ip = _extract_client_ip(request)
+        if not about_limiter.allow(client_ip):
+            return JSONResponse(
+                status_code=429,
+                content=AboutChatResponse(
+                    ok=False,
+                    reply=FALLBACK_RATE_LIMIT_REPLY,
+                    fallback=True,
+                ).model_dump(),
+            )
+
+        if not settings.gemini_api_key:
+            logger.warning("GEMINI_API_KEY is not configured; returning fallback reply.")
+            return JSONResponse(
+                status_code=503,
+                content=AboutChatResponse(
+                    ok=False,
+                    reply=FALLBACK_RATE_LIMIT_REPLY,
+                    fallback=True,
+                ).model_dump(),
+            )
+
+        try:
+            reply = await generate_about_reply(settings, payload.messages)
+            return AboutChatResponse(ok=True, reply=reply, fallback=False)
+        except Exception as exc:
+            if is_rate_limit_error(exc):
+                logger.warning("Gemini free-tier 429 encountered: %s", exc)
+                return JSONResponse(
+                    status_code=429,
+                    content=AboutChatResponse(
+                        ok=False,
+                        reply=FALLBACK_RATE_LIMIT_REPLY,
+                        fallback=True,
+                    ).model_dump(),
+                )
+            logger.exception("Gemini About chat request failed")
+            return JSONResponse(
+                status_code=502,
+                content=AboutChatResponse(
+                    ok=False,
+                    reply=FALLBACK_RATE_LIMIT_REPLY,
+                    fallback=True,
+                ).model_dump(),
+            )
 
     return application
 

@@ -25,6 +25,14 @@ class Settings(BaseSettings):
     # Resend configuration
     resend_api_key: str = ""
 
+    # Gemini AI configuration (About page conversational intelligence)
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_fallback_model: str = "gemini-3.1-flash-lite"
+    gemini_timeout_ms: int = 12000
+    about_chat_rate_limit_max_requests: int = 10
+    about_chat_rate_limit_window_seconds: int = 60
+
     # Backup storage & security
     sqlite_path: str = "data/signups.db"
     backend_api_key: str = ""
@@ -45,6 +53,9 @@ class Settings(BaseSettings):
         "smtp_user",
         "smtp_password",
         "resend_api_key",
+        "gemini_api_key",
+        "gemini_model",
+        "gemini_fallback_model",
         "backend_api_key",
         mode="before",
     )

@@ -24,11 +24,11 @@ def test_health(tmp_path: Path) -> None:
     client = _make_client(tmp_path)
     res = client.get("/health")
     assert res.status_code == 200
-    assert res.json() == {
-        "ok": True,
-        "emailProvider": "console",
-        "recipient": "earlyaccess@4destates.co.za",
-    }
+    data = res.json()
+    assert data["ok"] is True
+    assert data["emailProvider"] == "console"
+    assert data["recipient"] == "earlyaccess@4destates.co.za"
+    assert "aboutChatEnabled" in data
 
 
 def test_home_seeker_signup_saves_sqlite_and_logs(tmp_path: Path) -> None:

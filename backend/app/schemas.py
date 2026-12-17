@@ -61,3 +61,48 @@ class EarlyAccessResponse(BaseModel):
     firstName: str
     role: Literal["home_seeker", "realtor"]
     emailDispatched: bool
+
+
+class AboutChatMessage(BaseModel):
+    """Single message turn in the /about Takatso conversation."""
+
+    role: Literal["user", "assistant"]
+    content: str
+
+    @field_validator("content")
+    @classmethod
+    def validate_content(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Message cannot be empty.")
+        return cleaned
+
+    @model_validator(mode="after")
+    def enforce_role_length(self) -> "AboutChatMessage":
+        if self.role == "user" and len(self.content) > 400:
+            raise ValueError("Please keep questions under 400 characters.")
+        if self.role == "assistant" and len(self.content) > 2500:
+            self.content = self.content[:2500]
+        return self
+
+
+class AboutChatRequest(BaseModel):
+    """Conversation payload forwarded to /api/v1/about-chat."""
+
+    messages: list[AboutChatMessage]
+
+    @model_validator(mode="after")
+    def validate_conversation(self) -> "AboutChatRequest":
+        if not self.messages:
+            raise ValueError("At least one message is required.")
+        if self.messages[-1].role != "user":
+            raise ValueError("The latest message must come from the user.")
+        return self
+
+
+class AboutChatResponse(BaseModel):
+    """Response returned by Takatso on /about."""
+
+    ok: bool
+    reply: str
+    fallback: bool = False
