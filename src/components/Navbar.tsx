@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
@@ -24,7 +26,7 @@ const MOBILE_NAV_ITEMS = [
   { num: "02", label: "Discover Properties", href: "#buyers", isAgentic: false },
   { num: "03", label: "For Realtors", href: "#realtors", isAgentic: false },
   { num: "04", label: "Takatso AI", href: "#hero-demo", isAgentic: true },
-  { num: "05", label: "About 4D Estates", href: "#footer", isAgentic: false },
+  { num: "05", label: "About 4D Estates", href: "/about", isAgentic: false },
 ];
 
 export function Navbar({
@@ -34,6 +36,8 @@ export function Navbar({
   onSelectCohortRole?: (role: CohortRole) => void;
   onStartConversation?: () => void;
 }) {
+  const pathname = usePathname();
+  const router = useRouter();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
@@ -73,6 +77,14 @@ export function Navbar({
   const navigateTo = (href: string) => {
     setDropdownOpen(false);
     setMobileOpen(false);
+    if (href.startsWith("/")) {
+      router.push(href);
+      return;
+    }
+    if (pathname !== "/") {
+      router.push(`/${href}`);
+      return;
+    }
     const id = href.replace("#", "");
     const el = document.getElementById(id);
     if (el) {
@@ -104,17 +116,19 @@ export function Navbar({
         <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-12">
           {/* Left: Logo + Divider */}
           <div className="flex items-center">
-            <a
-              href="#hero-demo"
+            <Link
+              href="/"
               onClick={(e) => {
-                e.preventDefault();
-                navigateTo("#hero-demo");
+                if (pathname === "/") {
+                  e.preventDefault();
+                  navigateTo("#hero-demo");
+                }
               }}
               className="inline-flex items-center text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-md"
               aria-label="4D Estates home"
             >
               <LogoLockup className="h-7 w-auto sm:h-8 lg:h-9" />
-            </a>
+            </Link>
             <div className="ml-6 hidden h-7 w-px bg-[#D4D4D8] lg:block" aria-hidden="true" />
           </div>
 
@@ -192,16 +206,16 @@ export function Navbar({
             >
               Takatso AI
             </a>
-            <a
-              href="#footer"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateTo("#footer");
-              }}
-              className="text-[14px] font-medium text-secondary transition-colors hover:text-ink"
+            <Link
+              href="/about"
+              className={`relative py-1 text-[14px] transition-colors ${
+                pathname === "/about"
+                  ? "font-semibold text-ink after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[2px] after:bg-ink"
+                  : "font-medium text-secondary hover:text-ink"
+              }`}
             >
               About
-            </a>
+            </Link>
           </nav>
 
           {/* Right CTA & Mobile Menu Toggle */}

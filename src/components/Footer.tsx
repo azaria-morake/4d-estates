@@ -26,7 +26,7 @@ export function Footer() {
         <div className="flex flex-col items-start justify-between gap-5 lg:flex-row lg:items-center lg:gap-4">
           {/* 1. Logo Lockup */}
           <a
-            href="#hero-demo"
+            href="/#hero-demo"
             className="inline-flex shrink-0 items-center text-ink"
             aria-label="4D Estates back to top"
           >
