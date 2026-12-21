@@ -6,7 +6,7 @@ import { Footer } from "@/components/Footer";
 export const metadata: Metadata = {
   title: "Discover Properties — 4D Estates",
   description:
-    "The live property discovery layer is currently being prepared for our evaluation cohort. Talk to Takatso or join early access.",
+    "The live property discovery layer is currently being prepared for our evaluation cohort. Talk to Thenjiwe or join early access.",
 };
 
 export default function DiscoverPage() {

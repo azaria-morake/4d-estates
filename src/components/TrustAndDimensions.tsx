@@ -20,7 +20,7 @@ const BUYER_STEPS: JourneyStep[] = [
     label: "INTENTION",
     title: "Describe your ideal life.",
     description:
-      "Tell Takatso the light, rooms, and neighbourhood feel in your own words.",
+      "Tell Thenjiwe the light, rooms, and neighbourhood feel in your own words.",
     icon: "intention",
   },
   {
@@ -28,7 +28,7 @@ const BUYER_STEPS: JourneyStep[] = [
     label: "MATCH",
     title: "Skip the listing grid.",
     description:
-      "No endless directories or checkboxes. Takatso filters the noise and surfaces true fits.",
+      "No endless directories or checkboxes. Thenjiwe filters the noise and surfaces true fits.",
     icon: "match",
   },
   {

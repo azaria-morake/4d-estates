@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     const body = (await request.json()) as { messages?: unknown };
     if (!Array.isArray(body.messages) || body.messages.length === 0) {
       return NextResponse.json(
-        { ok: false, error: "Please enter a question for Takatso." },
+        { ok: false, error: "Please enter a question for Thenjiwe." },
         { status: 400 }
       );
     }
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     const trimmed = sanitized.slice(-10);
     if (trimmed.length === 0 || trimmed[trimmed.length - 1].role !== "user") {
       return NextResponse.json(
-        { ok: false, error: "Please enter a question for Takatso." },
+        { ok: false, error: "Please enter a question for Thenjiwe." },
         { status: 400 }
       );
     }

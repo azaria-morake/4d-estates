@@ -20,7 +20,7 @@ import {
   User,
   Volume2,
 } from "lucide-react";
-import { TakatsoAvatar } from "./BrandMarks";
+import { ThenjiweAvatar } from "./BrandMarks";
 import { trackEvent, type CohortRole } from "@/lib/analytics";
 
 interface NearbyItem {
@@ -122,7 +122,7 @@ function NearbyIcon({ kind }: { kind: NearbyItem["kind"] }) {
   return <Volume2 className="h-3.5 w-3.5 text-secondary" />;
 }
 
-export function TakatsoChatCard({
+export function ThenjiweChatCard({
   focusTrigger,
   onOpenCohort,
 }: {
@@ -294,12 +294,12 @@ export function TakatsoChatCard({
   return (
     <div
       className="relative w-full rounded-[24px] border border-white/80 bg-[#FAF9F7]/92 p-3.5 sm:p-5 backdrop-blur-md shadow-[0_24px_48px_-12px_rgba(24,24,27,0.16)]"
-      aria-label="Takatso interactive property search preview"
+      aria-label="Thenjiwe interactive property search preview"
     >
       {/* Card Header */}
       <div className="mb-3.5 flex items-center justify-between gap-2 sm:mb-4 sm:gap-3">
         <span className="truncate text-[12px] font-semibold tracking-tight text-ink sm:text-[13px]">
-          Takatso — Sample Preview
+          Thenjiwe — Sample Preview
         </span>
 
         <div className="flex shrink-0 items-center gap-1.5 text-[11.5px] font-medium text-secondary sm:text-[12px]">
@@ -346,9 +346,9 @@ export function TakatsoChatCard({
         </div>
       </motion.div>
 
-      {/* Message 2: Takatso (Left Aligned) */}
+      {/* Message 2: Thenjiwe (Left Aligned) */}
       <div className="flex items-start gap-2.5">
-        <TakatsoAvatar size="md" className="mt-0.5" />
+        <ThenjiweAvatar size="md" className="mt-0.5" />
 
         <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-subtle/70 bg-surface p-3.5 shadow-[0_8px_24px_-12px_rgba(24,24,27,0.08)]">
           <AnimatePresence mode="wait">
@@ -648,7 +648,7 @@ export function TakatsoChatCard({
         <button
           type="submit"
           disabled={isSearching || draftQuery.trim().length < 2}
-          aria-label="Send message to Takatso"
+          aria-label="Send message to Thenjiwe"
           className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-terracotta text-white transition-colors hover:bg-terracotta-hover disabled:cursor-not-allowed disabled:opacity-45 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2"
         >
           <ArrowUp className="h-4 w-4" aria-hidden="true" />
@@ -659,7 +659,7 @@ export function TakatsoChatCard({
       <div
         className="mt-3 flex flex-wrap items-center justify-end gap-2"
         role="group"
-        aria-label="Takatso quick actions"
+        aria-label="Thenjiwe quick actions"
       >
         <button
           type="button"

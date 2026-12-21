@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ArrowRight, Check, Plus } from "lucide-react";
-import { TakatsoAvatar } from "./BrandMarks";
+import { ThenjiweAvatar } from "./BrandMarks";
 import type { CohortRole } from "@/lib/analytics";
 
 export function DualValueProps({
@@ -31,7 +31,7 @@ export function DualValueProps({
                 </h2>
 
                 <p className="mt-2 text-[12px] leading-snug text-secondary sm:mt-3 sm:text-[14.5px] sm:leading-relaxed">
-                  Describe your ideal home. Takatso finds it, with exactly the
+                  Describe your ideal home. Thenjiwe finds it, with exactly the
                   features you care about.
                 </p>
 
@@ -72,7 +72,7 @@ export function DualValueProps({
                 className="h-full w-full object-cover"
               />
               <div className="absolute bottom-2  rounded-xl left-2 right-2 flex items-center gap-2 border-white/75 bg-white/92 px-2.5 py-1.5 shadow-lg backdrop-blur-md sm:bottom-3 sm:left-3 sm:right-3 sm:gap-2.5 sm:rounded-2xl sm:px-3 sm:py-2.5">
-                <TakatsoAvatar size="sm" className="hidden sm:inline-flex" />
+                <ThenjiweAvatar size="sm" className="hidden sm:inline-flex" />
                 <span className="text-[10.5px]  font-semibold leading-tight text-ink sm:text-[12.5px]">
                   A home that fits your life.
                 </span>
@@ -98,7 +98,7 @@ export function DualValueProps({
 
                 <p className="mt-2 text-[12px] leading-snug text-secondary sm:mt-3 sm:text-[14.5px] sm:leading-relaxed">
                   Submit your Property Artifacts. When a buyer’s desire matches
-                  your property, Takatso brings them straight to your calendar.
+                  your property, Thenjiwe brings them straight to your calendar.
                 </p>
 
                 <ul className="mt-3.5 space-y-1.5 text-[11.5px] font-medium text-ink sm:mt-5 sm:space-y-2.5 sm:text-[14px]">
@@ -140,7 +140,7 @@ export function DualValueProps({
               {/* Floating Realtor UI Card */}
               <div className="absolute bottom-2 left-2 right-2 rounded-xl border border-white/80 bg-white/94 px-2.5 py-2 shadow-lg backdrop-blur-md sm:bottom-3 sm:left-3 sm:right-3 sm:rounded-2xl sm:p-3">
                 <div className="flex items-center gap-2 sm:gap-2.5">
-                  <TakatsoAvatar size="sm" className="hidden sm:inline-flex" />
+                  <ThenjiweAvatar size="sm" className="hidden sm:inline-flex" />
                   <div className="min-w-0">
                     <p className="truncate text-[10.5px] font-bold text-ink sm:text-[12.5px]">
                       3 New Introductions

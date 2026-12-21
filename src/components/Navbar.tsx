@@ -200,7 +200,7 @@ export function Navbar({
               }}
               className="text-[14px] font-medium text-secondary transition-colors hover:text-ink"
             >
-              Takatso AI
+              Thenjiwe AI
             </a> */}
               <Link
                 href="/about"
@@ -293,7 +293,7 @@ export function Navbar({
                 </p>
 
                 <div className="mt-3 inline-flex items-center rounded-full border border-subtle bg-surface-muted/80 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary">
-                  <span>TAKATSO AI — ONLINE &amp; ACTIVE</span>
+                  <span>THENJIWE AI — ONLINE &amp; ACTIVE</span>
                 </div>
 
                 <nav className="mt-5 space-y-1" aria-label="Mobile Navigation Links">
@@ -366,13 +366,13 @@ export function Navbar({
                 </div>
               </div>
 
-              {/* Ask Takatso Anything Card */}
+              {/* Ask Thenjiwe Anything Card */}
               <div className="mt-6 rounded-2xl border border-terracotta/25 bg-[#F9EAE4]/70 p-4">
                 <p className="font-display text-[17px] font-bold text-ink">
-                  Ask Takatso Anything
+                  Ask Thenjiwe Anything
                 </p>
                 <p className="mt-1 text-[13.5px] text-secondary">
-                  Ready to translate your desire to result.
+                  Ready to translate your intention to result.
                 </p>
                 <button
                   type="button"

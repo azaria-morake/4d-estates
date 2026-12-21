@@ -24,11 +24,11 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "4D Estates — Agentic Real Estate Powered by Takatso",
+  title: "4D Estates — Agentic Real Estate Powered by Thenjiwe",
   description:
-    "The first three dimensions show you the house. The fourth dimension makes it yours. Describe the life, the light, and the neighborhood you want — Takatso brings the home to you.",
+    "The first three dimensions show you the house. The fourth dimension makes it yours. Describe the life, the light, and the neighborhood you want — Thenjiwe brings the home to you.",
   openGraph: {
-    title: "4D Estates — Agentic Real Estate Powered by Takatso",
+    title: "4D Estates — Agentic Real Estate Powered by Thenjiwe",
     description:
       "Stop scrolling. Describe the life, the light, and the neighborhood you’re looking for in your own words.",
     type: "website",

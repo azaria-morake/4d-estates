@@ -64,7 +64,7 @@ class EarlyAccessResponse(BaseModel):
 
 
 class AboutChatMessage(BaseModel):
-    """Single message turn in the /about Takatso conversation."""
+    """Single message turn in the /about Thenjiwe conversation."""
 
     role: Literal["user", "assistant"]
     content: str
@@ -101,7 +101,7 @@ class AboutChatRequest(BaseModel):
 
 
 class AboutChatResponse(BaseModel):
-    """Response returned by Takatso on /about."""
+    """Response returned by Thenjiwe on /about."""
 
     ok: bool
     reply: str

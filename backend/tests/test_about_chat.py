@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.about_chat_service import (
     FALLBACK_RATE_LIMIT_REPLY,
-    TAKATSO_ABOUT_SYSTEM_INSTRUCTION,
+    THENJIWE_ABOUT_SYSTEM_INSTRUCTION,
 )
 from app.config import Settings
 from app.main import create_app
@@ -33,7 +33,7 @@ def test_about_chat_single_and_multi_turn(tmp_path: Path) -> None:
     def fake_create(**kwargs: object) -> SimpleNamespace:
         captured_kwargs.update(kwargs)
         return SimpleNamespace(
-            output_text="4D Estates replaces property grids with Takatso, an agentic intelligence that matches homes to your life."
+            output_text="4D Estates replaces property grids with Thenjiwe, an agentic intelligence that matches homes to your life."
         )
 
     mock_client_instance = MagicMock()
@@ -54,7 +54,7 @@ def test_about_chat_single_and_multi_turn(tmp_path: Path) -> None:
     assert res.status_code == 200
     assert res.json() == {
         "ok": True,
-        "reply": "4D Estates replaces property grids with Takatso, an agentic intelligence that matches homes to your life.",
+        "reply": "4D Estates replaces property grids with Thenjiwe, an agentic intelligence that matches homes to your life.",
         "fallback": False,
     }
 
@@ -64,7 +64,7 @@ def test_about_chat_single_and_multi_turn(tmp_path: Path) -> None:
     )
     assert captured_kwargs["model"] == "gemini-3.5-flash-lite"
     assert captured_kwargs["store"] is False
-    assert captured_kwargs["system_instruction"] == TAKATSO_ABOUT_SYSTEM_INSTRUCTION
+    assert captured_kwargs["system_instruction"] == THENJIWE_ABOUT_SYSTEM_INSTRUCTION
     assert captured_kwargs["generation_config"] == {
         "temperature": 0.4,
         "max_output_tokens": 512,

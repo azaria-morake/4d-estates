@@ -136,7 +136,7 @@ export function EvaluationCohort({
 
               <p className="mt-2.5 text-[14px] leading-relaxed text-secondary sm:mt-3.5 sm:text-[15px]">
                 Be among the first to experience the full power of 4D Estates and
-                Takatso.
+                Thenjiwe.
               </p>
             </div>
 

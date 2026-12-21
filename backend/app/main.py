@@ -54,7 +54,7 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
     )
 
     application = FastAPI(
-        title="4D Estates Early Access & Takatso Backend",
+        title="4D Estates Early Access & Thenjiwe Backend",
         version="1.1.0",
     )
 

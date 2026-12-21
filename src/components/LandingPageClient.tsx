@@ -15,7 +15,7 @@ export function LandingPageClient() {
 
   const handleStartConversation = () => {
     setChatFocusTrigger((n) => n + 1);
-    const card = document.getElementById("takatso-card");
+    const card = document.getElementById("thenjiwe-card");
     if (card) {
       card.scrollIntoView({ behavior: "smooth", block: "center" });
     }

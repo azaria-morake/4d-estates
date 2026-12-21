@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Pause, Play, X } from "lucide-react";
-import { TakatsoAvatar } from "./BrandMarks";
+import { ThenjiweAvatar } from "./BrandMarks";
 
 const CHAPTERS = [
   {
@@ -11,7 +11,7 @@ const CHAPTERS = [
     tag: "01 — POINT · 0:00 – 0:10",
     title: "Speak your neighborhood into existence",
     description:
-      "Forget drawing boxes on a map. Tell Takatso you want a quiet cul-de-sac near an artisan bakery and she maps walkability, acoustic calm, and morning light simultaneously.",
+      "Forget drawing boxes on a map. Tell Thenjiwe you want a quiet cul-de-sac near an artisan bakery and she maps walkability, acoustic calm, and morning light simultaneously.",
     image: "/images/dim-point.jpg",
   },
   {
@@ -19,7 +19,7 @@ const CHAPTERS = [
     tag: "02 — SHAPE · 0:11 – 0:22",
     title: "Structure understood beyond bedroom counts",
     description:
-      "Takatso reads every floorplan and orientation vector—knowing immediately which homes have a south-facing bathroom, courtyard flow, or work-from-home separation.",
+      "Thenjiwe reads every floorplan and orientation vector—knowing immediately which homes have a south-facing bathroom, courtyard flow, or work-from-home separation.",
     image: "/images/property-oakdale.jpg",
   },
   {
@@ -27,7 +27,7 @@ const CHAPTERS = [
     tag: "03 — SPACE · 0:23 – 0:34",
     title: "See the exact room you asked for first",
     description:
-      "Instead of clicking through 42 generic thumbnails, Takatso surfaces the sunlit travertine bathroom or courtyard terrace you described right inside the conversation.",
+      "Instead of clicking through 42 generic thumbnails, Thenjiwe surfaces the sunlit travertine bathroom or courtyard terrace you described right inside the conversation.",
     image: "/images/property-oakdale-bath.jpg",
   },
   {
@@ -98,7 +98,7 @@ export function WalkthroughModal({
             {/* Header */}
             <div className="flex items-center justify-between border-b border-subtle bg-surface px-5 py-4 sm:px-6">
               <div className="flex items-center gap-3">
-                <TakatsoAvatar size="sm" />
+                <ThenjiweAvatar size="sm" />
                 <div>
                   <h2
                     id="walkthrough-title"
@@ -107,7 +107,7 @@ export function WalkthroughModal({
                     The 4D Experience — 45s Product Walkthrough
                   </h2>
                   <p className="text-[12px] text-secondary">
-                    How Takatso translates human desire into verified property matches
+                    How Thenjiwe translates human intent into verified property matches
                   </p>
                 </div>
               </div>

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ArrowRight, Briefcase, Home } from "lucide-react";
-import { TakatsoChatCard } from "./TakatsoChatCard";
+import { ThenjiweChatCard } from "./ThenjiweChatCard";
 import type { CohortRole } from "@/lib/analytics";
 
 export function HeroSection({
@@ -84,7 +84,7 @@ export function HeroSection({
                   </h2>
                   <p className="mt-2 text-[13.5px] leading-relaxed text-secondary">
                     Skip the endless filters and property grids. Just tell
-                    Takatso, our AI agent, what you’re looking for in your own
+                    Thenjiwe, our AI agent, what you’re looking for in your own
                     words—she’ll match the right homes, show the rooms you care
                     about first, and book your viewing in seconds.
                   </p>
@@ -109,7 +109,7 @@ export function HeroSection({
                   </h2>
                   <p className="mt-2 text-[13.5px] leading-relaxed text-secondary">
                     Trade cold lead chasing for ready-to-view buyers. Submit
-                    your property artifacts once, and let Takatso match your
+                    your property artifacts once, and let Thenjiwe match your
                     listings with high-intent buyers—delivering briefed viewing
                     appointments straight to your calendar. Focus on closing,
                     not chasing.
@@ -128,8 +128,8 @@ export function HeroSection({
             </div>
           </div>
 
-          {/* Right Column: Interactive Takatso Card (5 cols) */}
-          <div id="takatso-card" className="lg:col-span-5">
+          {/* Right Column: Interactive Thenjiwe Card (5 cols) */}
+          <div id="thenjiwe-card" className="lg:col-span-5">
             <div className="mb-2.5 flex items-center">
               <div className="inline-flex items-center gap-2.5 rounded-full border border-white/80 bg-[#FAF9F7]/92 px-3.5 py-1.5 shadow-xs backdrop-blur-md">
                 <span className="h-px w-4 bg-terracotta" aria-hidden="true" />
@@ -142,7 +142,7 @@ export function HeroSection({
                 </span>
               </div>
             </div>
-            <TakatsoChatCard
+            <ThenjiweChatCard
               focusTrigger={focusTrigger}
               onOpenCohort={onOpenCohort}
             />

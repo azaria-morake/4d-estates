@@ -14,7 +14,7 @@ const POLICY_DETAILS: Record<PolicyTopic, string> = {
   "POPIA Compliance":
     "All personal information is processed strictly in accordance with the Protection of Personal Information Act (POPIA) of South Africa, with explicit consent and encrypted storage.",
   Contact:
-    "Reach the 4D Estates & Takatso team at hello@4destates.co.za for brokerage partnerships, evaluation cohort inquiries, or data access requests.",
+    "Reach the 4D Estates & Thenjiwe team at hello@4destates.co.za for brokerage partnerships, evaluation cohort inquiries, or data access requests.",
 };
 
 export function Footer() {

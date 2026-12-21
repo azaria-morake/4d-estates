@@ -34,7 +34,7 @@ export function DiscoverPlaceholder() {
           78%, 85% { transform: translate(-6px, 8px); opacity: 0.35; }
         }
 
-        @keyframes takatsoPulseRing {
+        @keyframes thenjiwePulseRing {
           0%, 100% { transform: scale(1); opacity: 0.55; }
           35% { transform: scale(1.18); opacity: 0.25; }
           55% { transform: scale(0.92); opacity: 0.7; }
@@ -59,7 +59,7 @@ export function DiscoverPlaceholder() {
         .anim-ring {
           transform-box: fill-box;
           transform-origin: center;
-          animation: takatsoPulseRing 5.4s ease-in-out infinite;
+          animation: thenjiwePulseRing 5.4s ease-in-out infinite;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -84,7 +84,7 @@ export function DiscoverPlaceholder() {
         aria-hidden="true"
       >
         <defs>
-          <radialGradient id="takatsoGlow" cx="50%" cy="50%" r="50%">
+          <radialGradient id="thenjiweGlow" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#C86D51" stopOpacity="0.45" />
             <stop offset="55%" stopColor="#C86D51" stopOpacity="0.14" />
             <stop offset="100%" stopColor="#C86D51" stopOpacity="0" />
@@ -221,8 +221,8 @@ export function DiscoverPlaceholder() {
           />
         </g>
 
-        {/* Takatso Glowing Concentric Focal Point */}
-        <circle cx="220" cy="176" r="54" fill="url(#takatsoGlow)" />
+        {/* Thenjiwe Glowing Concentric Focal Point */}
+        <circle cx="220" cy="176" r="54" fill="url(#thenjiweGlow)" />
         <circle
           cx="220"
           cy="176"
@@ -256,7 +256,7 @@ export function DiscoverPlaceholder() {
 
       {/* Supporting Copy */}
       <p className="mb-8 max-w-md text-sm leading-relaxed text-[#71717A] sm:text-base">
-        The live property discovery layer is currently being prepared for our evaluation cohort. In the meantime, ask Takatso how it works or reserve your spot early.
+        The live property discovery layer is currently being prepared for our evaluation cohort. In the meantime, ask Thenjiwe how it works or reserve your spot early.
       </p>
 
       {/* Actions */}
@@ -265,7 +265,7 @@ export function DiscoverPlaceholder() {
           href="/about"
           className="rounded-full bg-[#C86D51] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#b55e44]"
         >
-          Chat to Takatso <ArrowBigRight size={24} className="ml-2 inline" />
+          Chat to Thenjiwe <ArrowBigRight size={24} className="ml-2 inline" />
         </a>
         <a
           href="/#early-access"

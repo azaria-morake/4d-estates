@@ -67,7 +67,7 @@ export function Logo4DMark({ className = "h-5 w-5" }: { className?: string }) {
   );
 }
 
-export function TakatsoAvatar({
+export function ThenjiweAvatar({
   size = "md",
   className = "",
 }: {

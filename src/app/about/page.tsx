@@ -4,9 +4,9 @@ import { AboutChatClient } from "@/components/AboutChatClient";
 import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "About 4D Estates — Ask Takatso",
+  title: "About 4D Estates — Ask Thenjiwe",
   description:
-    "Don’t read our story. Just ask Takatso what 4D Estates is building, how it works for buyers and realtors, and why it’s called 4D.",
+    "Don’t read our story. Just ask Thenjiwe what 4D Estates is building, how it works for buyers and realtors, and why it’s called 4D.",
 };
 
 export default function AboutPage() {
