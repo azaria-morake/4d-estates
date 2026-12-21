@@ -242,22 +242,24 @@ export function BrokerageLogos() {
 export function SocialIcons({ className = "gap-3.5" }: { className?: string }) {
   return (
     <div className={`flex items-center text-ink ${className}`} aria-label="Social media">
-      {/* X */}
+      {/* Facebook */}
       <a
-        href="https://x.com"
+        href="https://facebook.com/profile.php?id=61597643890875"
         target="_blank"
         rel="noreferrer"
-        aria-label="4D Estates on X"
+        aria-label="4D Estates on Facebook"
         className="opacity-80 transition-opacity hover:opacity-100"
       >
-        <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
-          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+        <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24}
+          fill={"currentColor"} viewBox={"0 0 24 24"}>
+          {/* Boxicons v4.0.0 https://boxicons.com | License  https://docs.boxicons.com/free */}
+          <path d="M13.397 20.997v-8.196h2.765l.411-3.209h-3.176V7.548c0-.926.258-1.56 1.587-1.56h1.684V3.127A22 22 0 0 0 14.201 3c-2.444 0-4.122 1.492-4.122 4.231v2.355H7.332v3.209h2.753v8.202z" />
         </svg>
       </a>
 
       {/* YouTube */}
       <a
-        href="https://youtube.com"
+        href="https://youtube.com/@4DEstates"
         target="_blank"
         rel="noreferrer"
         aria-label="4D Estates on YouTube"
@@ -270,7 +272,7 @@ export function SocialIcons({ className = "gap-3.5" }: { className?: string }) {
 
       {/* LinkedIn */}
       <a
-        href="https://linkedin.com"
+        href="https://linkedin.com/company/4d-estates-ai"
         target="_blank"
         rel="noreferrer"
         aria-label="4D Estates on LinkedIn"
@@ -283,7 +285,7 @@ export function SocialIcons({ className = "gap-3.5" }: { className?: string }) {
 
       {/* Instagram */}
       <a
-        href="https://instagram.com"
+        href="https://instagram.com/4d_estates"
         target="_blank"
         rel="noreferrer"
         aria-label="4D Estates on Instagram"

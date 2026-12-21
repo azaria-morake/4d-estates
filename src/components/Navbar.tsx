@@ -22,10 +22,8 @@ const EXPERIENCE_ITEMS = [
 ];
 
 const MOBILE_NAV_ITEMS = [
-  { num: "01", label: "The 4D Experience", href: "#dimensions", isAgentic: false },
+  { num: "01", label: "How It Works", href: "#dimensions", isAgentic: false },
   { num: "02", label: "Discover Properties", href: "/discover", isAgentic: false },
-  { num: "03", label: "For Realtors", href: "#realtors", isAgentic: false },
-  { num: "04", label: "Takatso AI", href: "#hero-demo", isAgentic: true },
   { num: "05", label: "About 4D Estates", href: "/about", isAgentic: false },
 ];
 
@@ -133,60 +131,58 @@ export function Navbar({
 
           {/* Right: Desktop Navigation Links + CTA + Mobile Menu Toggle */}
           <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-7">
-          <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary Navigation">
-            <div className="relative" ref={dropdownRef}>
-              <button
-                type="button"
-                onClick={() => setDropdownOpen((prev) => !prev)}
-                aria-expanded={dropdownOpen}
-                aria-haspopup="true"
-                className="inline-flex items-center gap-1.5 text-[14px] font-medium text-ink transition-colors hover:text-terracotta focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-md px-1 py-1"
-              >
-                <span>The 4D Experience</span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 text-secondary transition-transform duration-200 ${
-                    dropdownOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-
-              {dropdownOpen && (
-                <div
-                  className="absolute left-0 top-full mt-3 w-72 rounded-2xl border border-subtle bg-surface p-2 shadow-[0_18px_40px_-12px_rgba(24,24,27,0.16)]"
-                  role="menu"
+            <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary Navigation">
+              <div className="relative" ref={dropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => setDropdownOpen((prev) => !prev)}
+                  aria-expanded={dropdownOpen}
+                  aria-haspopup="true"
+                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-ink transition-colors hover:text-terracotta focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-md px-1 py-1"
                 >
-                  {EXPERIENCE_ITEMS.map((item) => (
-                    <a
-                      key={item.label}
-                      href={item.href}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigateTo(item.href);
-                      }}
-                      role="menuitem"
-                      className="flex flex-col rounded-xl px-3.5 py-2.5 transition-colors hover:bg-surface-muted"
-                    >
-                      <span className="font-mono text-[11px] font-semibold tracking-wider text-terracotta">
-                        {item.label}
-                      </span>
-                      <span className="text-[13px] font-medium text-ink">{item.desc}</span>
-                    </a>
-                  ))}
-                </div>
-              )}
-            </div>
+                  <span>How It Works</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 text-secondary transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""
+                      }`}
+                  />
+                </button>
 
-            <Link
-              href="/discover"
-              className={`relative py-1 text-[14px] transition-colors ${
-                pathname === "/discover"
+                {dropdownOpen && (
+                  <div
+                    className="absolute left-0 top-full mt-3 w-72 rounded-2xl border border-subtle bg-surface p-2 shadow-[0_18px_40px_-12px_rgba(24,24,27,0.16)]"
+                    role="menu"
+                  >
+                    {EXPERIENCE_ITEMS.map((item) => (
+                      <a
+                        key={item.label}
+                        href={item.href}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigateTo(item.href);
+                        }}
+                        role="menuitem"
+                        className="flex flex-col rounded-xl px-3.5 py-2.5 transition-colors hover:bg-surface-muted"
+                      >
+                        <span className="font-mono text-[11px] font-semibold tracking-wider text-terracotta">
+                          {item.label}
+                        </span>
+                        <span className="text-[13px] font-medium text-ink">{item.desc}</span>
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <Link
+                href="/discover"
+                className={`relative py-1 text-[14px] transition-colors ${pathname === "/discover"
                   ? "font-semibold text-ink after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[2px] after:bg-ink"
                   : "font-medium text-secondary hover:text-ink"
-              }`}
-            >
-              Discover Properties
-            </Link>
-{/*            <a
+                  }`}
+              >
+                Discover Properties
+              </Link>
+              {/*            <a
               href="#realtors"
               onClick={(e) => {
                 e.preventDefault();
@@ -206,67 +202,64 @@ export function Navbar({
             >
               Takatso AI
             </a> */}
-            <Link
-              href="/about"
-              className={`relative py-1 text-[14px] transition-colors ${
-                pathname === "/about"
+              <Link
+                href="/about"
+                className={`relative py-1 text-[14px] transition-colors ${pathname === "/about"
                   ? "font-semibold text-ink after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[2px] after:bg-ink"
                   : "font-medium text-secondary hover:text-ink"
-              }`}
-            >
-              About
-            </Link>
-          </nav>
+                  }`}
+              >
+                About
+              </Link>
+            </nav>
 
-          {/* CTA & Mobile Menu Toggle */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <a
-              href="#evaluation-cohort"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateTo("#evaluation-cohort");
-              }}
-              className={`inline-flex items-center gap-2 rounded-full bg-terracotta font-semibold text-white shadow-xs transition-all hover:bg-terracotta-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${
-                mobileOpen
+            {/* CTA & Mobile Menu Toggle */}
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <a
+                href="#evaluation-cohort"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo("#evaluation-cohort");
+                }}
+                className={`inline-flex items-center gap-2 rounded-full bg-terracotta font-semibold text-white shadow-xs transition-all hover:bg-terracotta-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${mobileOpen
                   ? "px-4 py-2 text-[13px] sm:px-5 sm:py-2.5 sm:text-[13.5px]"
                   : "px-4 py-2 text-[13px] sm:px-5 sm:py-2.5 sm:text-[13.5px]"
-              }`}
-            >
-              {mobileOpen ? (
-                <>
-                  <span>Get Early Access</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </>
-              ) : (
-                <>
-                  <span className="sm:hidden">Get Access</span>
-                  <span className="hidden sm:inline">Get Early Access</span>
-                  <ArrowRight className="hidden h-3.5 w-3.5 sm:inline" aria-hidden="true" />
-                </>
-              )}
-            </a>
+                  }`}
+              >
+                {mobileOpen ? (
+                  <>
+                    <span>Get Early Access</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </>
+                ) : (
+                  <>
+                    <span className="sm:hidden">Get Access</span>
+                    <span className="hidden sm:inline">Get Early Access</span>
+                    <ArrowRight className="hidden h-3.5 w-3.5 sm:inline" aria-hidden="true" />
+                  </>
+                )}
+              </a>
 
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileOpen}
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors lg:hidden ${
-                mobileOpen
+              <button
+                type="button"
+                onClick={() => setMobileOpen((prev) => !prev)}
+                aria-label={mobileOpen ? "Close menu" : "Open menu"}
+                aria-expanded={mobileOpen}
+                className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors lg:hidden ${mobileOpen
                   ? "border border-subtle bg-canvas hover:bg-surface-muted"
                   : "hover:bg-surface-muted/70"
-              }`}
-            >
-              {mobileOpen ? (
-                <X className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <span className="flex flex-col items-end gap-[5px]" aria-hidden="true">
-                  <span className="h-[1.8px] w-5 rounded-full bg-ink" />
-                  <span className="h-[1.8px] w-5 rounded-full bg-ink" />
-                </span>
-              )}
-            </button>
-          </div>
+                  }`}
+              >
+                {mobileOpen ? (
+                  <X className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <span className="flex flex-col items-end gap-[5px]" aria-hidden="true">
+                    <span className="h-[1.8px] w-5 rounded-full bg-ink" />
+                    <span className="h-[1.8px] w-5 rounded-full bg-ink" />
+                  </span>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </header>
