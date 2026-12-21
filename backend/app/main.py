@@ -15,6 +15,8 @@ from .config import Settings
 from .email_service import send_early_access_notification
 from .property_match_service import generate_property_match
 from .rate_limit import RateLimiter
+from .realtor_routes import router as realtor_router
+from .realtor_store import RealtorStore
 from .schemas import (
     AboutChatRequest,
     AboutChatResponse,
@@ -44,6 +46,13 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
     settings = custom_settings or Settings()
     store = SignupStore(settings.resolved_sqlite_path)
     store.init_db()
+    realtor_store = RealtorStore(settings.resolved_sqlite_path)
+    realtor_store.init_db()
+    if settings.seed_demo_realtor:
+        realtor_store.seed_demo_workspace_if_empty(
+            settings.demo_realtor_email, settings.demo_realtor_password
+        )
+    settings.resolved_media_dir.mkdir(parents=True, exist_ok=True)
     limiter = RateLimiter(
         max_requests=settings.rate_limit_max_requests,
         window_seconds=settings.rate_limit_window_seconds,
@@ -55,21 +64,24 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
 
     application = FastAPI(
         title="4D Estates Early Access & Thenjiwe Backend",
-        version="1.1.0",
+        version="1.2.0",
     )
 
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["*"],
     )
 
     application.state.settings = settings
     application.state.store = store
+    application.state.realtor_store = realtor_store
     application.state.limiter = limiter
     application.state.about_limiter = about_limiter
+
+    application.include_router(realtor_router)
 
     @application.get("/health")
     def health() -> dict[str, object]:

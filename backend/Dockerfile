@@ -3,6 +3,7 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     SQLITE_PATH=/data/signups.db \
+    MEDIA_DIR=/media \
     PORT=8000
 
 WORKDIR /app
@@ -11,10 +12,11 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
+COPY manage_realtors.py ./manage_realtors.py
 
 RUN useradd --create-home --shell /bin/bash appuser \
-    && mkdir -p /data \
-    && chown -R appuser:appuser /app /data
+    && mkdir -p /data /media \
+    && chown -R appuser:appuser /app /data /media
 
 USER appuser
 

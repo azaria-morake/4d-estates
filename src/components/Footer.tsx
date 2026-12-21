@@ -43,7 +43,7 @@ export function Footer() {
 
           <div className="hidden h-7 w-px bg-subtle lg:block" aria-hidden="true" />
 
-          {/* 3. Legal Links */}
+          {/* 3. Legal & Portal Links */}
           <nav
             className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[11px] font-medium text-ink sm:gap-x-3 sm:text-[12px]"
             aria-label="Legal and compliance"
@@ -71,6 +71,15 @@ export function Footer() {
                 )}
               </React.Fragment>
             ))}
+            <span className="text-subtle" aria-hidden="true">
+              |
+            </span>
+            <a
+              href="/realtor/login"
+              className="font-semibold text-terracotta transition-colors hover:text-terracotta-hover focus:outline-none focus-visible:underline"
+            >
+              Realtor Portal
+            </a>
           </nav>
 
           <div className="hidden h-7 w-px bg-subtle lg:block" aria-hidden="true" />

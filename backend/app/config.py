@@ -35,6 +35,17 @@ class Settings(BaseSettings):
 
     # Backup storage & security
     sqlite_path: str = "data/signups.db"
+    media_dir: str = "data/media"
+    max_image_upload_bytes: int = 8 * 1024 * 1024
+    max_floorplan_upload_bytes: int = 5 * 1024 * 1024
+    max_total_media_bytes: int = 15 * 1024 * 1024 * 1024
+    max_photos_per_artifact: int = 15
+    max_floorplans_per_artifact: int = 2
+    session_secret: str = ""
+    session_ttl_hours: int = 168
+    seed_demo_realtor: bool = True
+    demo_realtor_email: str = "annalien@remax.co.za"
+    demo_realtor_password: str = "4destates-demo"
     backend_api_key: str = ""
     allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     rate_limit_max_requests: int = 10
@@ -56,6 +67,9 @@ class Settings(BaseSettings):
         "gemini_api_key",
         "gemini_model",
         "gemini_fallback_model",
+        "session_secret",
+        "demo_realtor_email",
+        "demo_realtor_password",
         "backend_api_key",
         mode="before",
     )
@@ -71,6 +85,21 @@ class Settings(BaseSettings):
         if path.is_absolute():
             return path
         return BACKEND_DIR / path
+
+    @property
+    def resolved_media_dir(self) -> Path:
+        path = Path(self.media_dir)
+        if path.is_absolute():
+            return path
+        return BACKEND_DIR / path
+
+    @property
+    def resolved_session_secret(self) -> str:
+        if self.session_secret:
+            return self.session_secret
+        if self.backend_api_key:
+            return f"4d-session:{self.backend_api_key}"
+        return "4d-estates-dev-session-secret-change-in-prod"
 
     @property
     def cors_origins(self) -> list[str]:

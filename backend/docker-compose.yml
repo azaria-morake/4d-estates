@@ -8,10 +8,12 @@ services:
       - .env
     environment:
       SQLITE_PATH: /data/signups.db
+      MEDIA_DIR: /media
     expose:
       - "8000"
     volumes:
       - signups_data:/data
+      - media_data:/media
 
   caddy:
     image: caddy:2-alpine
@@ -30,5 +32,6 @@ services:
 
 volumes:
   signups_data:
+  media_data:
   caddy_data:
   caddy_config:

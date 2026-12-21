@@ -363,6 +363,15 @@ export function Navbar({
                     <ExternalLink className="h-4 w-4 shrink-0 text-ink/75" aria-hidden="true" />
                     <span>Partner with 4D Estates</span>
                   </button>
+
+                  <Link
+                    href="/realtor/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex w-full items-center gap-3 text-left text-[15px] font-semibold text-terracotta transition-colors hover:text-terracotta-hover"
+                  >
+                    <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Realtor Portal Sign In</span>
+                  </Link>
                 </div>
               </div>
 

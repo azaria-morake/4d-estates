@@ -1,4 +1,7 @@
 {$API_DOMAIN:api.4destates.co.za} {
+    request_body {
+        max_size 10MB
+    }
     encode zstd gzip
     reverse_proxy api:8000
 }
