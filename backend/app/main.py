@@ -13,12 +13,15 @@ from .about_chat_service import (
 )
 from .config import Settings
 from .email_service import send_early_access_notification
+from .property_match_service import generate_property_match
 from .rate_limit import RateLimiter
 from .schemas import (
     AboutChatRequest,
     AboutChatResponse,
     EarlyAccessRequest,
     EarlyAccessResponse,
+    PropertyMatchRequest,
+    PropertyMatchResponse,
 )
 from .storage import SignupStore
 
@@ -189,6 +192,31 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
                     fallback=True,
                 ).model_dump(),
             )
+
+    @application.post("/api/v1/property-match", response_model=PropertyMatchResponse)
+    async def property_match(
+        payload: PropertyMatchRequest,
+        request: Request,
+        x_api_key: Optional[str] = Header(default=None),
+    ) -> JSONResponse | PropertyMatchResponse:
+        if settings.backend_api_key and x_api_key != settings.backend_api_key:
+            raise HTTPException(status_code=401, detail="Unauthorized.")
+
+        client_ip = _extract_client_ip(request)
+        if not about_limiter.allow(client_ip):
+            return JSONResponse(
+                status_code=429,
+                content=PropertyMatchResponse(
+                    ok=False,
+                    hasMatch=False,
+                    replyText=FALLBACK_RATE_LIMIT_REPLY,
+                    fallback=True,
+                ).model_dump(),
+            )
+
+        return await generate_property_match(
+            settings, payload.query, payload.excludeIds
+        )
 
     return application
 

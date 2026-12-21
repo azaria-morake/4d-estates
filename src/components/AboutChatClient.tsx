@@ -172,10 +172,7 @@ export function AboutChatClient() {
                       Takatso — Real Estate Intelligence
                     </p>
                     <p className="flex items-center gap-1.5 text-[11.5px] font-medium text-secondary">
-                      <span
-                        className="h-2 w-2 rounded-full bg-[#22C55E]"
-                        aria-hidden="true"
-                      />
+
                       <span>Online &amp; Active</span>
                     </p>
                   </div>
@@ -196,18 +193,11 @@ export function AboutChatClient() {
                   )}
 
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11.5px] font-medium ${
-                      isLoading
+                    className={`inline-flex items-center rounded-full border px-3 py-1 text-[11.5px] font-medium ${isLoading
                         ? "border-terracotta/30 bg-[#FDF8F6] text-terracotta"
                         : "border-subtle bg-surface-muted/70 text-secondary"
-                    }`}
+                      }`}
                   >
-                    {isLoading && (
-                      <span
-                        className="h-1.5 w-1.5 animate-pulse rounded-full bg-terracotta"
-                        aria-hidden="true"
-                      />
-                    )}
                     <span>{isLoading ? "Thinking..." : "Ask anything"}</span>
                   </span>
                 </div>
@@ -224,9 +214,8 @@ export function AboutChatClient() {
                     initial={idx === 0 ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.22 }}
-                    className={`flex items-start gap-3 ${
-                      msg.role === "user" ? "justify-end" : "justify-start"
-                    }`}
+                    className={`flex items-start gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"
+                      }`}
                   >
                     {msg.role === "assistant" && (
                       <TakatsoAvatar size="sm" className="mt-0.5" />
@@ -279,19 +268,8 @@ export function AboutChatClient() {
                     className="flex items-center gap-3"
                   >
                     <TakatsoAvatar size="sm" />
-                    <div className="inline-flex items-center gap-1.5 rounded-full border border-subtle bg-canvas px-3.5 py-2">
-                      {[0, 1, 2].map((dot) => (
-                        <motion.span
-                          key={dot}
-                          className="h-1.5 w-1.5 rounded-full bg-terracotta"
-                          animate={{ opacity: [0.3, 1, 0.3] }}
-                          transition={{
-                            duration: 0.9,
-                            repeat: Infinity,
-                            delay: dot * 0.2,
-                          }}
-                        />
-                      ))}
+                    <div className="inline-flex items-center rounded-full border border-subtle bg-canvas px-3.5 py-1.5 text-[12.5px] font-medium text-secondary">
+                      Takatso is thinking...
                     </div>
                   </motion.div>
                 )}
@@ -345,9 +323,8 @@ export function AboutChatClient() {
               >
                 <span>Prefer the 30-second text summary?</span>
                 <ChevronDown
-                  className={`h-4 w-4 text-secondary transition-transform duration-200 ${
-                    summaryOpen ? "rotate-180" : ""
-                  }`}
+                  className={`h-4 w-4 text-secondary transition-transform duration-200 ${summaryOpen ? "rotate-180" : ""
+                    }`}
                   aria-hidden="true"
                 />
               </button>

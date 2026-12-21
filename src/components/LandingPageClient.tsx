@@ -7,13 +7,11 @@ import { TrustAndDimensions } from "./TrustAndDimensions";
 import { DualValueProps } from "./DualValueProps";
 import { EvaluationCohort } from "./EvaluationCohort";
 import { Footer } from "./Footer";
-import { WalkthroughModal } from "./WalkthroughModal";
 import { trackEvent, type CohortRole } from "@/lib/analytics";
 
 export function LandingPageClient() {
   const [activeCohortRole, setActiveCohortRole] = useState<CohortRole>("home_seeker");
   const [chatFocusTrigger, setChatFocusTrigger] = useState(0);
-  const [isWalkthroughOpen, setIsWalkthroughOpen] = useState(false);
 
   const handleStartConversation = () => {
     setChatFocusTrigger((n) => n + 1);
@@ -41,10 +39,9 @@ export function LandingPageClient() {
       <main className="flex-1">
         <HeroSection
           focusTrigger={chatFocusTrigger}
-          onWatchExperience={() => setIsWalkthroughOpen(true)}
           onOpenCohort={handleSelectCohortRole}
         />
-        <TrustAndDimensions />
+        <TrustAndDimensions onSelectCohortRole={handleSelectCohortRole} />
         <DualValueProps onSelectCohortRole={handleSelectCohortRole} />
         <EvaluationCohort
           activeRole={activeCohortRole}
@@ -52,11 +49,7 @@ export function LandingPageClient() {
         />
       </main>
       <Footer />
-      <WalkthroughModal
-        isOpen={isWalkthroughOpen}
-        onClose={() => setIsWalkthroughOpen(false)}
-        onRequestAccess={() => handleSelectCohortRole("home_seeker")}
-      />
+      {/* WalkthroughModal.tsx is preserved in src/components/ for future re-activation */}
     </div>
   );
 }

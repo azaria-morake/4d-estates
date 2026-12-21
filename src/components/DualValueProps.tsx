@@ -132,7 +132,7 @@ export function DualValueProps({
             {/* Right Visual */}
             <div className="relative col-span-5 min-h-[215px] overflow-hidden rounded-none bg-surface-muted sm:col-span-6 sm:min-h-[270px] sm:rounded-[1px]">
               <img
-                src="/images/realtor-laptop.jpg"
+                src="https://images.unsplash.com/photo-1793586895308-41416d626264?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
                 alt="Real estate agent reviewing buyer introductions on laptop"
                 loading="lazy"
                 className="h-full w-full object-cover"

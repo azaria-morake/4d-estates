@@ -78,14 +78,14 @@ export function TakatsoAvatar({
     size === "sm"
       ? "h-7 w-7"
       : size === "lg"
-      ? "h-10 w-10"
-      : "h-9 w-9";
+        ? "h-10 w-10"
+        : "h-9 w-9";
   const iconClasses =
     size === "sm"
       ? "h-3.5 w-3.5"
       : size === "lg"
-      ? "h-5 w-5"
-      : "h-[18px] w-[18px]";
+        ? "h-5 w-5"
+        : "h-[18px] w-[18px]";
 
   return (
     <span
@@ -299,29 +299,15 @@ export function SocialIcons({ className = "gap-3.5" }: { className?: string }) {
 
 export function SouthAfricaFlag({ className = "h-4 w-6" }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 16"
-      xmlns="http://www.w3.org/2000/svg"
-      className={`rounded-[2px] shadow-[0_0_0_1px_rgba(24,24,27,0.1)] ${className}`}
-      aria-label="South African Flag"
-      role="img"
-    >
-      <rect width="24" height="8" fill="#E03C31" />
-      <rect y="8" width="24" height="8" fill="#001489" />
-      <path d="M0 0L10.5 8L0 16V0Z" fill="#000000" />
-      <path d="M0 1.9L8.2 8L0 14.1V1.9Z" fill="#FFB81C" />
-      <path
-        d="M0 0L10.2 8L0 16M9.5 8H24"
-        stroke="#FFFFFF"
-        strokeWidth="3.5"
-        fill="none"
-      />
-      <path
-        d="M0 0L10.2 8L0 16M9.5 8H24"
-        stroke="#007749"
-        strokeWidth="2.1"
-        fill="none"
-      />
-    </svg>
+
+
+    /* Flag for flag south africa by Twitter
+    Source: https://www.svgrepo.com/svg/405604/flag-for-flag-south-africa/
+    License: MIT — https://www.svgrepo.com/page/licensing/#MIT
+    Author/source link: https://github.com/twitter/twemoji
+     Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools  */
+    <svg xmlns={"http://www.w3.org/2000/svg"} xmlnsXlink={"http://www.w3.org/1999/xlink"} width={"2em"} height={"2em"} viewBox={"0 0 36 36"} className={"iconify iconify--twemoji"} preserveAspectRatio={"xMidYMid meet"} aria-hidden={"true"} focusable={"false"} ><path fill={"#DE3830"} d={"M32 5H6.5L19 13.5h17V9a4 4 0 0 0-4-4z"} /><path fill={"#002395"} d={"M6.5 31H32a4 4 0 0 0 4-4v-4.5H19L6.5 31z"} /><path fill={"#141414"} d={"M0 11v14l10.5-7z"} /><path fill={"#FFB611"} d={"M0 9v2l10.5 7L0 25v2l13.5-9z"} /><path fill={"#007A4D"} d={"M3.541 5.028A4 4 0 0 0 0 9l13.5 9L0 27a4 4 0 0 0 3.541 3.972L18.5 20.5H36v-5H18.5L3.541 5.028z"} /><path fill={"#EEE"} d={"M6.5 5H4c-.156 0-.308.011-.459.028L18.5 15.5H36v-2H19L6.5 5zM3.541 30.972c.151.017.303.028.459.028h2.5L19 22.5h17v-2H18.5L3.541 30.972z"} /></svg>
+
+
   );
 }

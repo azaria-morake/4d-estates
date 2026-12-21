@@ -44,8 +44,36 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes featured-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.featured-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: featured-marquee 42s linear infinite;
+}
+
+.featured-marquee-wrapper:hover .featured-marquee-track,
+.featured-marquee-wrapper:focus-within .featured-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .featured-marquee-wrapper {
+    overflow-x: auto;
+  }
+
+  .featured-marquee-track {
+    animation: none;
   }
 }

@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
+  ArrowUp,
   Bath,
   BedDouble,
   CalendarCheck,
@@ -13,14 +14,20 @@ import {
   Coffee,
   MapPin,
   Maximize2,
-  Send,
   Sparkles,
+  TrainFront,
   Trees,
   User,
   Volume2,
 } from "lucide-react";
 import { TakatsoAvatar } from "./BrandMarks";
 import { trackEvent, type CohortRole } from "@/lib/analytics";
+
+interface NearbyItem {
+  label: string;
+  distance: string;
+  kind: "cafe" | "park" | "quiet" | "transit";
+}
 
 interface PropertyMatch {
   id: string;
@@ -33,59 +40,87 @@ interface PropertyMatch {
   tags: string;
   primaryImage: string;
   primaryImageAlt: string;
-  roomImage?: string;
-  roomLabel?: string;
-  roomAlt?: string;
+  roomImage?: string | null;
+  roomLabel?: string | null;
+  roomAlt?: string | null;
+  nearby: NearbyItem[];
   replyText: string;
 }
 
-const PROPERTIES: PropertyMatch[] = [
-  {
-    id: "oakdale-jhb",
-    location: "Oakdale, Johannesburg",
-    price: "R2,400,000",
-    beds: 2,
-    baths: 2,
-    areaSqm: 112,
-    matchScore: 98,
-    tags: "South-facing bathroom · Walk to bakery",
-    primaryImage: "/images/property-oakdale.jpg",
-    primaryImageAlt: "Modern two-bedroom home in Oakdale, Johannesburg at twilight",
-    roomImage: "/images/property-oakdale-bath.jpg",
-    roomLabel: "South-facing bath",
-    roomAlt: "Sunlit south-facing travertine bathroom in Oakdale home",
-    replyText:
-      "I found a perfect match for you. A modern two-bedroom home in Oakdale, with a south-facing bathroom and a bakery just a short walk away.",
-  },
-  {
-    id: "parkhurst-jhb",
-    location: "Parkhurst, Johannesburg",
-    price: "R2,650,000",
-    beds: 2,
-    baths: 2,
-    areaSqm: 128,
-    matchScore: 96,
-    tags: "Sunlit courtyard · 4 min to artisan bakery",
-    primaryImage: "/images/property-parkhurst.jpg",
-    primaryImageAlt: "Modern courtyard home in Parkhurst, Johannesburg",
-    replyText:
-      "Here is a second strong match in Parkhurst — quiet tree-lined street, private sunlit courtyard, and 350m from 4th Avenue cafés and bakeries.",
-  },
-];
+const INITIAL_PROPERTY: PropertyMatch = {
+  id: "oakdale-jhb",
+  location: "Oakdale, Johannesburg",
+  price: "R2,400,000",
+  beds: 2,
+  baths: 2,
+  areaSqm: 112,
+  matchScore: 98,
+  tags: "South-facing bathroom · Walk to bakery",
+  primaryImage: "/images/property-oakdale.jpg",
+  primaryImageAlt:
+    "Modern two-bedroom home in Oakdale, Johannesburg at twilight",
+  roomImage: "/images/property-oakdale-bath.jpg",
+  roomLabel: "South-facing bath",
+  roomAlt: "Sunlit south-facing travertine bathroom in Oakdale home",
+  nearby: [
+    { label: "Artisan Bakery & Café", distance: "3 min walk", kind: "cafe" },
+    { label: "Greenbelt Park & Trail", distance: "5 min walk", kind: "park" },
+    { label: "Quiet Cul-de-sac Rating", distance: "94 / 100", kind: "quiet" },
+  ],
+  replyText:
+    "I found a perfect match for you. A modern two-bedroom home in Oakdale, with a south-facing bathroom and a bakery just a short walk away.",
+};
 
-const VIEWING_SLOTS = [
-  "Sat, 10:00 AM",
-  "Sat, 14:00 PM",
-  "Sun, 11:00 AM",
-];
+const DEFAULT_USER_PROMPT =
+  "I’m looking for a two-bedroom home in a quiet neighbourhood, somewhere close to a bakery.";
+
+const VIEWING_SLOTS = ["Sat, 10:00 AM", "Sat, 14:00 PM", "Sun, 11:00 AM"];
 
 const QUICK_PROMPTS = [
-  "Two-bedroom quiet street near a bakery",
-  "Sunlit courtyard home in Parkhurst",
-  "Modern 2-bed with south-facing bathroom",
+  "Mountain views and golden-hour light in Cape Town",
+  "3-bed with home office & solar backup in Sandton",
+  "Sunlit olive courtyard near cafés in Parkhurst",
+  "Family home with reflection pool in Pretoria East",
 ];
 
-type CardViewMode = "property" | "nearby" | "criteria" | "booking" | "confirmed";
+type CardViewMode =
+  | "property"
+  | "no_match"
+  | "nearby"
+  | "booking"
+  | "confirmed";
+
+interface MatchApiResponse {
+  ok?: boolean;
+  hasMatch?: boolean;
+  replyText?: string;
+  matchScore?: number;
+  recommendedView?: "primary" | "room";
+  highlightTags?: string | null;
+  fallback?: boolean;
+  property?: {
+    id: string;
+    location: string;
+    price: string;
+    beds: number;
+    baths: number;
+    areaSqm: number;
+    tags: string;
+    primaryImage: string;
+    primaryImageAlt: string;
+    roomImage?: string | null;
+    roomLabel?: string | null;
+    roomAlt?: string | null;
+    nearby?: NearbyItem[];
+  } | null;
+}
+
+function NearbyIcon({ kind }: { kind: NearbyItem["kind"] }) {
+  if (kind === "cafe") return <Coffee className="h-3.5 w-3.5 text-terracotta" />;
+  if (kind === "park") return <Trees className="h-3.5 w-3.5 text-sage" />;
+  if (kind === "transit") return <TrainFront className="h-3.5 w-3.5 text-secondary" />;
+  return <Volume2 className="h-3.5 w-3.5 text-secondary" />;
+}
 
 export function TakatsoChatCard({
   focusTrigger,
@@ -94,71 +129,115 @@ export function TakatsoChatCard({
   focusTrigger: number;
   onOpenCohort: (role: CohortRole) => void;
 }) {
-  const [propertyIndex, setPropertyIndex] = useState(0);
+  const [activeProperty, setActiveProperty] =
+    useState<PropertyMatch>(INITIAL_PROPERTY);
+  const [seenIds, setSeenIds] = useState<string[]>([INITIAL_PROPERTY.id]);
+  const [noMatchMessage, setNoMatchMessage] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<CardViewMode>("property");
+  const [showExamples, setShowExamples] = useState(false);
   const [showRoomView, setShowRoomView] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState(VIEWING_SLOTS[0]);
-  const [userPrompt, setUserPrompt] = useState(
-    "I’m looking for a two-bedroom home in a quiet neighbourhood, somewhere close to a bakery."
-  );
+  const [userPrompt, setUserPrompt] = useState(DEFAULT_USER_PROMPT);
   const [draftQuery, setDraftQuery] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const activeProperty = PROPERTIES[propertyIndex];
-
-  const triggerSearchingPulse = () => {
-    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
-    setIsSearching(true);
-    searchTimerRef.current = setTimeout(() => {
-      setIsSearching(false);
-    }, 650);
-  };
-
-  useEffect(() => {
-    return () => {
-      if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
-    };
-  }, []);
 
   useEffect(() => {
     if (focusTrigger > 0) {
-      setViewMode("criteria");
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 150);
+      inputRef.current?.focus();
     }
   }, [focusTrigger]);
 
+  const runLiveMatch = async (
+    queryText: string,
+    excludeIds: string[],
+    resetSeenOnMatch: boolean
+  ) => {
+    setIsSearching(true);
+    try {
+      const response = await fetch("/api/property-match", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: queryText, excludeIds }),
+      });
+
+      const data = (await response.json().catch(() => ({}))) as MatchApiResponse;
+
+      if (data.hasMatch && data.property) {
+        const p = data.property;
+        const matched: PropertyMatch = {
+          id: p.id,
+          location: p.location,
+          price: p.price,
+          beds: p.beds,
+          baths: p.baths,
+          areaSqm: p.areaSqm,
+          matchScore: data.matchScore || 92,
+          tags: data.highlightTags || p.tags,
+          primaryImage: p.primaryImage,
+          primaryImageAlt: p.primaryImageAlt,
+          roomImage: p.roomImage || null,
+          roomLabel: p.roomLabel || null,
+          roomAlt: p.roomAlt || null,
+          nearby: Array.isArray(p.nearby) ? p.nearby : INITIAL_PROPERTY.nearby,
+          replyText:
+            data.replyText ||
+            `I matched a sample Property Artifact in ${p.location}.`,
+        };
+        setActiveProperty(matched);
+        setNoMatchMessage(null);
+        setShowRoomView(
+          data.recommendedView === "room" && Boolean(matched.roomImage)
+        );
+        setSeenIds((prev) => {
+          if (resetSeenOnMatch) return [matched.id];
+          if (prev.includes(matched.id)) return [matched.id];
+          return prev.length >= 4 ? [matched.id] : [...prev, matched.id];
+        });
+        setViewMode("property");
+      } else {
+        setNoMatchMessage(
+          data.replyText ||
+            "None of the 5 sample preview homes match that exact brief yet. Join Early Access so I can match you as real listings go live."
+        );
+        setViewMode("no_match");
+      }
+    } catch {
+      setNoMatchMessage(
+        "I had trouble reaching the matching service just now. Please try again in a moment, or join the Early Access waitlist."
+      );
+      setViewMode("no_match");
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
   const handleShowMoreOptions = () => {
-    const nextIdx = (propertyIndex + 1) % PROPERTIES.length;
-    setPropertyIndex(nextIdx);
-    setShowRoomView(false);
-    setViewMode("property");
-    triggerSearchingPulse();
+    if (isSearching) return;
     trackEvent("hero_chat_interact", {
       action: "show_more_options",
-      propertyId: PROPERTIES[nextIdx].id,
+      propertyId: activeProperty.id,
     });
+    const nextExclude = seenIds.length >= 5 ? [activeProperty.id] : seenIds;
+    void runLiveMatch(userPrompt, nextExclude, false);
   };
 
   const handleWhatsNearby = () => {
+    if (isSearching) return;
     setViewMode((prev) => (prev === "nearby" ? "property" : "nearby"));
-    triggerSearchingPulse();
     trackEvent("hero_chat_interact", {
       action: "whats_nearby",
       propertyId: activeProperty.id,
     });
   };
 
-  const handleChangeCriteria = () => {
-    setViewMode((prev) => (prev === "criteria" ? "property" : "criteria"));
+  const handleToggleExamples = () => {
+    setShowExamples((prev) => !prev);
     trackEvent("hero_chat_interact", {
       action: "change_criteria",
       propertyId: activeProperty.id,
     });
-    setTimeout(() => inputRef.current?.focus(), 120);
+    inputRef.current?.focus();
   };
 
   const handleBookViewing = () => {
@@ -171,7 +250,6 @@ export function TakatsoChatCard({
 
   const handleConfirmViewing = () => {
     setViewMode("confirmed");
-    triggerSearchingPulse();
     trackEvent("hero_chat_interact", {
       action: "confirm_viewing",
       propertyId: activeProperty.id,
@@ -185,27 +263,22 @@ export function TakatsoChatCard({
     trackEvent("hero_chat_interact", {
       action: "toggle_room",
       propertyId: activeProperty.id,
-      detail: next ? "south_facing_bath" : "exterior",
+      detail: next ? "room_view" : "exterior",
     });
   };
 
   const handleSubmitCriteria = (queryText: string) => {
     const cleaned = queryText.trim();
-    if (!cleaned) return;
+    if (cleaned.length < 2 || isSearching) return;
     setUserPrompt(cleaned);
     setDraftQuery("");
-    const lower = cleaned.toLowerCase();
-    const nextIdx =
-      lower.includes("parkhurst") || lower.includes("courtyard") ? 1 : 0;
-    setPropertyIndex(nextIdx);
-    setShowRoomView(lower.includes("bath") && nextIdx === 0);
-    setViewMode("property");
-    triggerSearchingPulse();
+    setShowExamples(false);
     trackEvent("hero_chat_interact", {
       action: "custom_query",
-      propertyId: PROPERTIES[nextIdx].id,
+      propertyId: activeProperty.id,
       detail: cleaned,
     });
+    void runLiveMatch(cleaned, [], true);
   };
 
   const currentImage =
@@ -220,20 +293,16 @@ export function TakatsoChatCard({
 
   return (
     <div
-      className="relative w-full rounded-[1px] border border-white/80 bg-[#FAF9F7]/92 p-3.5 sm:p-5 backdrop-blur-md shadow-[0_24px_48px_-12px_rgba(24,24,27,0.16)]"
+      className="relative w-full rounded-[24px] border border-white/80 bg-[#FAF9F7]/92 p-3.5 sm:p-5 backdrop-blur-md shadow-[0_24px_48px_-12px_rgba(24,24,27,0.16)]"
       aria-label="Takatso interactive property search preview"
     >
       {/* Card Header */}
       <div className="mb-3.5 flex items-center justify-between gap-2 sm:mb-4 sm:gap-3">
-        <div className="flex min-w-0 items-center gap-2">
-
-          <span className="truncate text-[12px] font-semibold tracking-tight text-ink sm:text-[13px]">
-            Takatso: Real Estate Intelligence
-          </span>
-        </div>
+        <span className="truncate text-[12px] font-semibold tracking-tight text-ink sm:text-[13px]">
+          Takatso — Sample Preview
+        </span>
 
         <div className="flex shrink-0 items-center gap-1.5 text-[11.5px] font-medium text-secondary sm:text-[12px]">
-          {/* Animated Waveform Icon */}
           <span className="inline-flex h-3.5 items-center gap-[2px]" aria-hidden="true">
             {[0.5, 1, 0.7, 0.4].map((scale, i) => (
               <motion.span
@@ -247,11 +316,11 @@ export function TakatsoChatCard({
                 transition={
                   isSearching
                     ? {
-                      duration: 0.5,
-                      repeat: Infinity,
-                      delay: i * 0.1,
-                      ease: "easeInOut",
-                    }
+                        duration: 0.5,
+                        repeat: Infinity,
+                        delay: i * 0.1,
+                        ease: "easeInOut",
+                      }
                     : { duration: 0.2 }
                 }
               />
@@ -283,9 +352,60 @@ export function TakatsoChatCard({
 
         <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-subtle/70 bg-surface p-3.5 shadow-[0_8px_24px_-12px_rgba(24,24,27,0.08)]">
           <AnimatePresence mode="wait">
-            {viewMode === "nearby" ? (
+            {isSearching ? (
               <motion.div
-                key="nearby"
+                key="searching"
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18 }}
+                className="space-y-3 py-4"
+              >
+                <p className="text-[13px] font-medium text-ink">
+                  Scanning sample Property Artifacts for your brief...
+                </p>
+                <div className="h-36 w-full animate-pulse rounded-[14px] bg-surface-muted" />
+                <div className="space-y-2">
+                  <div className="h-3 w-3/4 animate-pulse rounded bg-surface-muted" />
+                  <div className="h-3 w-1/2 animate-pulse rounded bg-surface-muted" />
+                </div>
+              </motion.div>
+            ) : viewMode === "no_match" ? (
+              <motion.div
+                key="no_match"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2 }}
+                className="space-y-3.5"
+              >
+                <div className="inline-flex items-center rounded-full border border-subtle bg-canvas px-2.5 py-1 text-[11px] font-semibold text-secondary">
+                  <span>0 sample matches</span>
+                </div>
+                <p className="text-[13px] leading-relaxed text-ink">
+                  {noMatchMessage}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onOpenCohort("home_seeker")}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-terracotta px-3.5 py-2.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-terracotta-hover"
+                  >
+                    <span>Join Early Access</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleToggleExamples}
+                    className="rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[12.5px] font-semibold text-ink transition-colors hover:bg-surface-muted"
+                  >
+                    Try an example
+                  </button>
+                </div>
+              </motion.div>
+            ) : viewMode === "nearby" ? (
+              <motion.div
+                key={`nearby-${activeProperty.id}`}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
@@ -297,33 +417,20 @@ export function TakatsoChatCard({
                   <span className="font-semibold">{activeProperty.location}</span>:
                 </p>
                 <div className="space-y-2 rounded-xl border border-subtle bg-canvas/70 p-3">
-                  <div className="flex items-center justify-between text-[12.5px]">
-                    <span className="inline-flex items-center gap-2 font-medium text-ink">
-                      <Coffee className="h-3.5 w-3.5 text-terracotta" />
-                      Artisan Bakery &amp; Café
-                    </span>
-                    <span className="font-mono text-[11.5px] text-sage font-semibold">
-                      3 min walk
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-[12.5px]">
-                    <span className="inline-flex items-center gap-2 font-medium text-ink">
-                      <Trees className="h-3.5 w-3.5 text-sage" />
-                      Greenbelt Park &amp; Trail
-                    </span>
-                    <span className="font-mono text-[11.5px] text-secondary">
-                      5 min walk
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-[12.5px]">
-                    <span className="inline-flex items-center gap-2 font-medium text-ink">
-                      <Volume2 className="h-3.5 w-3.5 text-secondary" />
-                      Quiet Cul-de-sac Rating
-                    </span>
-                    <span className="font-mono text-[11.5px] text-sage font-semibold">
-                      94 / 100
-                    </span>
-                  </div>
+                  {activeProperty.nearby.map((item) => (
+                    <div
+                      key={item.label}
+                      className="flex items-center justify-between gap-2 text-[12.5px]"
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-2 font-medium text-ink">
+                        <NearbyIcon kind={item.kind} />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      <span className="shrink-0 font-mono text-[11.5px] font-semibold text-sage">
+                        {item.distance}
+                      </span>
+                    </div>
+                  ))}
                 </div>
                 <div className="flex gap-2">
                   <button
@@ -341,56 +448,6 @@ export function TakatsoChatCard({
                     <span>Book Viewing</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
-                </div>
-              </motion.div>
-            ) : viewMode === "criteria" ? (
-              <motion.div
-                key="criteria"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.2 }}
-                className="space-y-3"
-              >
-                <p className="text-[13px] leading-snug text-ink">
-                  Describe the light, layout, or neighborhood vibe you want, and I’ll update your match:
-                </p>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    handleSubmitCriteria(draftQuery);
-                  }}
-                  className="flex items-center gap-2"
-                >
-                  <input
-                    ref={inputRef}
-                    type="text"
-                    value={draftQuery}
-                    onChange={(e) => setDraftQuery(e.target.value)}
-                    placeholder="e.g. Sunlit courtyard in Parkhurst..."
-                    aria-label="Describe your ideal home criteria"
-                    className="min-w-0 flex-1 rounded-[10px] border border-subtle bg-canvas px-3 py-2 text-base sm:text-[13.5px] text-ink placeholder:text-muted focus:border-terracotta focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    aria-label="Send updated home criteria"
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-terracotta text-white transition-colors hover:bg-terracotta-hover"
-                  >
-                    <Send className="h-4 w-4" />
-                  </button>
-                </form>
-                <div className="flex flex-wrap gap-1.5">
-                  {QUICK_PROMPTS.map((prompt) => (
-                    <button
-                      key={prompt}
-                      type="button"
-                      onClick={() => handleSubmitCriteria(prompt)}
-                      className="inline-flex items-center gap-1 rounded-full border border-subtle bg-canvas px-2.5 py-1 text-[11px] font-medium text-secondary transition-colors hover:border-terracotta hover:text-ink"
-                    >
-                      <Sparkles className="h-2.5 w-2.5 text-terracotta" />
-                      <span>{prompt}</span>
-                    </button>
-                  ))}
                 </div>
               </motion.div>
             ) : (
@@ -421,23 +478,20 @@ export function TakatsoChatCard({
                       <span>{activeProperty.matchScore}% Match</span>
                     </div>
 
-                    {activeProperty.roomImage && (
+                    {activeProperty.roomImage && activeProperty.roomLabel && (
                       <button
                         type="button"
                         onClick={handleToggleRoom}
                         aria-label={
                           showRoomView
                             ? "Show exterior view of property"
-                            : "Inspect south-facing bathroom room asset"
+                            : `Inspect ${activeProperty.roomLabel} room asset`
                         }
-                        className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-ink/80 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-xs transition-colors hover:bg-ink"
+                        className="absolute bottom-2.5 left-2.5 inline-flex items-center rounded-full bg-ink/80 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-xs transition-colors hover:bg-ink"
                       >
-                        <span className="h-1.5 w-1.5 rounded-full bg-terracotta" />
-                        <span>
-                          {showRoomView
-                            ? "Exterior view"
-                            : `View ${activeProperty.roomLabel}`}
-                        </span>
+                        {showRoomView
+                          ? "Exterior view"
+                          : `View ${activeProperty.roomLabel}`}
                       </button>
                     )}
                   </div>
@@ -503,10 +557,11 @@ export function TakatsoChatCard({
                               key={slot}
                               type="button"
                               onClick={() => setSelectedSlot(slot)}
-                              className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition-colors ${selectedSlot === slot
-                                ? "border-terracotta bg-terracotta text-white"
-                                : "border-subtle bg-surface text-ink hover:border-terracotta/50"
-                                }`}
+                              className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition-colors ${
+                                selectedSlot === slot
+                                  ? "border-terracotta bg-terracotta text-white"
+                                  : "border-subtle bg-surface text-ink hover:border-terracotta/50"
+                              }`}
                             >
                               {slot}
                             </button>
@@ -528,10 +583,10 @@ export function TakatsoChatCard({
                           <CalendarCheck className="mt-0.5 h-4 w-4 shrink-0 text-sage" />
                           <div className="text-[12px] leading-snug text-ink">
                             <p className="font-semibold text-sage">
-                              Viewing reserved for {selectedSlot}
+                              Sample viewing reserved for {selectedSlot}
                             </p>
                             <p className="mt-0.5 text-secondary">
-                              {activeProperty.location}. Join early access to sync calendar invites.
+                              {activeProperty.location}. Join early access to sync real calendar invites.
                             </p>
                             <div className="mt-2 flex items-center gap-3">
                               <button
@@ -571,43 +626,105 @@ export function TakatsoChatCard({
         </div>
       </div>
 
-      {/* Quick-Reply Interactive Chips */}
+      {/* Always-Visible Live Chat Input Box */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSubmitCriteria(draftQuery);
+        }}
+        className="mt-3.5 flex items-center gap-2 rounded-full border border-subtle bg-surface py-1.5 pl-4 pr-1.5 shadow-2xs transition-colors focus-within:border-terracotta focus-within:ring-2 focus-within:ring-terracotta/15"
+      >
+        <input
+          ref={inputRef}
+          type="text"
+          maxLength={300}
+          value={draftQuery}
+          disabled={isSearching}
+          onChange={(e) => setDraftQuery(e.target.value)}
+          placeholder="Describe the home you want..."
+          aria-label="Describe the home you want"
+          className="min-w-0 flex-1 bg-transparent py-1.5 text-base sm:text-[13.5px] text-ink placeholder:text-muted focus:outline-none disabled:opacity-60"
+        />
+        <button
+          type="submit"
+          disabled={isSearching || draftQuery.trim().length < 2}
+          aria-label="Send message to Takatso"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-terracotta text-white transition-colors hover:bg-terracotta-hover disabled:cursor-not-allowed disabled:opacity-45 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2"
+        >
+          <ArrowUp className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </form>
+
+      {/* Quick-Reply Interactive Buttons Below Chat Box */}
       <div
-        className="mt-3.5 flex flex-wrap items-center justify-end gap-2"
+        className="mt-3 flex flex-wrap items-center justify-end gap-2"
         role="group"
         aria-label="Takatso quick actions"
       >
         <button
           type="button"
           onClick={handleShowMoreOptions}
-          aria-label="Show more property options"
-          className="rounded-full border border-subtle bg-surface px-3 py-1.5 text-[11.5px] font-medium text-ink shadow-2xs transition-colors hover:border-terracotta/50 hover:bg-surface-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+          disabled={isSearching}
+          aria-label="Show more sample property options"
+          className="rounded-full border border-subtle bg-surface px-3 py-1.5 text-[11.5px] font-medium text-ink shadow-2xs transition-colors hover:border-terracotta/50 hover:bg-surface-muted/60 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
         >
-          {propertyIndex === 0 ? "Show more options" : "Back to top match"}
+          Show more options
         </button>
         <button
           type="button"
           onClick={handleWhatsNearby}
+          disabled={isSearching}
           aria-label="Check what is nearby this property"
-          className={`rounded-full border px-3 py-1.5 text-[11.5px] font-medium shadow-2xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${viewMode === "nearby"
-            ? "border-terracotta bg-terracotta/10 text-terracotta"
-            : "border-subtle bg-surface text-ink hover:border-terracotta/50 hover:bg-surface-muted/60"
-            }`}
+          className={`rounded-full border px-3 py-1.5 text-[11.5px] font-medium shadow-2xs transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
+            viewMode === "nearby"
+              ? "border-terracotta bg-terracotta/10 text-terracotta"
+              : "border-subtle bg-surface text-ink hover:border-terracotta/50 hover:bg-surface-muted/60"
+          }`}
         >
           What&apos;s nearby?
         </button>
         <button
           type="button"
-          onClick={handleChangeCriteria}
-          aria-label="Change search criteria"
-          className={`rounded-full border px-3 py-1.5 text-[11.5px] font-medium shadow-2xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${viewMode === "criteria"
-            ? "border-terracotta bg-terracotta/10 text-terracotta"
-            : "border-subtle bg-surface text-ink hover:border-terracotta/50 hover:bg-surface-muted/60"
-            }`}
+          onClick={handleToggleExamples}
+          disabled={isSearching}
+          aria-label="Show example search prompts"
+          className={`rounded-full border px-3 py-1.5 text-[11.5px] font-medium shadow-2xs transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
+            showExamples
+              ? "border-terracotta bg-terracotta/10 text-terracotta"
+              : "border-subtle bg-surface text-ink hover:border-terracotta/50 hover:bg-surface-muted/60"
+          }`}
         >
-          Change criteria
+          Try an example
         </button>
       </div>
+
+      {/* Expandable Example Prompts */}
+      <AnimatePresence>
+        {showExamples && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.18 }}
+            className="overflow-hidden"
+          >
+            <div className="mt-2.5 flex flex-wrap justify-end gap-1.5 pt-0.5">
+              {QUICK_PROMPTS.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  disabled={isSearching}
+                  onClick={() => handleSubmitCriteria(prompt)}
+                  className="inline-flex items-center gap-1 rounded-full border border-subtle bg-surface-muted/70 px-2.5 py-1 text-left text-[11px] font-medium text-secondary transition-colors hover:border-terracotta/50 hover:bg-surface hover:text-ink disabled:opacity-50"
+                >
+                  <Sparkles className="h-2.5 w-2.5 shrink-0 text-terracotta" />
+                  <span>{prompt}</span>
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

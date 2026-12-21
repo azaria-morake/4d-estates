@@ -106,3 +106,62 @@ class AboutChatResponse(BaseModel):
     ok: bool
     reply: str
     fallback: bool = False
+
+
+class NearbyHighlight(BaseModel):
+    label: str
+    distance: str
+    kind: Literal["cafe", "park", "quiet", "transit"]
+
+
+class SamplePropertyOut(BaseModel):
+    id: str
+    location: str
+    price: str
+    beds: int
+    baths: int
+    areaSqm: int
+    tags: str
+    primaryImage: str
+    primaryImageAlt: str
+    roomImage: Optional[str] = None
+    roomLabel: Optional[str] = None
+    roomAlt: Optional[str] = None
+    nearby: list[NearbyHighlight]
+
+
+class PropertyMatchRequest(BaseModel):
+    """User desire query for the grounded hero sample-artifact matcher."""
+
+    query: str
+    excludeIds: list[str] = []
+
+    @field_validator("query")
+    @classmethod
+    def validate_query(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 2:
+            raise ValueError("Please describe what you are looking for.")
+        if len(cleaned) > 300:
+            raise ValueError("Please keep your search under 300 characters.")
+        return cleaned
+
+    @field_validator("excludeIds", mode="before")
+    @classmethod
+    def normalize_exclude_ids(cls, value: object) -> list[str]:
+        if not isinstance(value, list):
+            return []
+        return [str(item).strip() for item in value if str(item).strip()][:20]
+
+
+class PropertyMatchResponse(BaseModel):
+    """Grounded match decision hydrated from verified sample artifacts."""
+
+    ok: bool
+    hasMatch: bool
+    replyText: str
+    matchScore: int = 0
+    recommendedView: Literal["primary", "room"] = "primary"
+    highlightTags: Optional[str] = None
+    property: Optional[SamplePropertyOut] = None
+    fallback: bool = False

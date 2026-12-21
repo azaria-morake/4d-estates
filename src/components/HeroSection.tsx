@@ -1,17 +1,15 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, Briefcase, Home, Play } from "lucide-react";
+import { ArrowRight, Briefcase, Home } from "lucide-react";
 import { TakatsoChatCard } from "./TakatsoChatCard";
 import type { CohortRole } from "@/lib/analytics";
 
 export function HeroSection({
   focusTrigger,
-  onWatchExperience,
   onOpenCohort,
 }: {
   focusTrigger: number;
-  onWatchExperience: () => void;
   onOpenCohort: (role: CohortRole) => void;
 }) {
   return (
@@ -128,22 +126,22 @@ export function HeroSection({
                 </button>
               </div>
             </div>
-
-            {/* Subtle Secondary Walkthrough Trigger */}
-            <div className="mt-4">
-              <button
-                type="button"
-                onClick={onWatchExperience}
-                className="inline-flex items-center gap-2 text-[13px] font-semibold text-secondary transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-md px-1 py-1"
-              >
-                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                <span>Watch the Experience</span>
-              </button>
-            </div>
           </div>
 
           {/* Right Column: Interactive Takatso Card (5 cols) */}
           <div id="takatso-card" className="lg:col-span-5">
+            <div className="mb-2.5 flex items-center">
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-white/80 bg-[#FAF9F7]/92 px-3.5 py-1.5 shadow-xs backdrop-blur-md">
+                <span className="h-px w-4 bg-terracotta" aria-hidden="true" />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-terracotta">
+                  Try Our AI
+                </span>
+                <span className="h-3 w-px bg-subtle" aria-hidden="true" />
+                <span className="text-[11.5px] font-medium text-ink">
+                  Describe your ideal home below
+                </span>
+              </div>
+            </div>
             <TakatsoChatCard
               focusTrigger={focusTrigger}
               onOpenCohort={onOpenCohort}

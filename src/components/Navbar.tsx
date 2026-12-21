@@ -15,15 +15,15 @@ import { LogoLockup, SocialIcons, SouthAfricaFlag } from "./BrandMarks";
 import type { CohortRole } from "@/lib/analytics";
 
 const EXPERIENCE_ITEMS = [
-  { label: "01 — Point", desc: "Location and coordinates", href: "#dimensions" },
-  { label: "02 — Shape", desc: "Layout and dimensions", href: "#dimensions" },
-  { label: "03 — Space", desc: "Physical experience", href: "#dimensions" },
-  { label: "04 — Intelligence", desc: "Takatso understands", href: "#dimensions" },
+  { label: "01 — Intention", desc: "Describe your ideal life", href: "#dimensions" },
+  { label: "02 — Match", desc: "Skip the listing grid", href: "#dimensions" },
+  { label: "03 — Evidence", desc: "Inspect what matters first", href: "#dimensions" },
+  { label: "04 — Appointment", desc: "Walk in, already understood", href: "#dimensions" },
 ];
 
 const MOBILE_NAV_ITEMS = [
   { num: "01", label: "The 4D Experience", href: "#dimensions", isAgentic: false },
-  { num: "02", label: "Discover Properties", href: "#buyers", isAgentic: false },
+  { num: "02", label: "Discover Properties", href: "/discover", isAgentic: false },
   { num: "03", label: "For Realtors", href: "#realtors", isAgentic: false },
   { num: "04", label: "Takatso AI", href: "#hero-demo", isAgentic: true },
   { num: "05", label: "About 4D Estates", href: "/about", isAgentic: false },
@@ -114,7 +114,7 @@ export function Navbar({
     <>
       <header className="sticky top-0 z-50 h-16 border-b border-subtle bg-canvas/85 backdrop-blur-md lg:h-20">
         <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-12">
-          {/* Left: Logo + Divider */}
+          {/* Left: Logo */}
           <div className="flex items-center">
             <Link
               href="/"
@@ -129,10 +129,10 @@ export function Navbar({
             >
               <LogoLockup className="h-7 w-auto sm:h-8 lg:h-9" />
             </Link>
-            <div className="ml-6 hidden h-7 w-px bg-[#D4D4D8] lg:block" aria-hidden="true" />
           </div>
 
-          {/* Center Navigation Links (Desktop) */}
+          {/* Right: Desktop Navigation Links + CTA + Mobile Menu Toggle */}
+          <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-7">
           <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary Navigation">
             <div className="relative" ref={dropdownRef}>
               <button
@@ -176,17 +176,17 @@ export function Navbar({
               )}
             </div>
 
-            <a
-              href="#buyers"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateTo("#buyers");
-              }}
-              className="text-[14px] font-medium text-secondary transition-colors hover:text-ink"
+            <Link
+              href="/discover"
+              className={`relative py-1 text-[14px] transition-colors ${
+                pathname === "/discover"
+                  ? "font-semibold text-ink after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[2px] after:bg-ink"
+                  : "font-medium text-secondary hover:text-ink"
+              }`}
             >
               Discover Properties
-            </a>
-            <a
+            </Link>
+{/*            <a
               href="#realtors"
               onClick={(e) => {
                 e.preventDefault();
@@ -205,7 +205,7 @@ export function Navbar({
               className="text-[14px] font-medium text-secondary transition-colors hover:text-ink"
             >
               Takatso AI
-            </a>
+            </a> */}
             <Link
               href="/about"
               className={`relative py-1 text-[14px] transition-colors ${
@@ -218,7 +218,7 @@ export function Navbar({
             </Link>
           </nav>
 
-          {/* Right CTA & Mobile Menu Toggle */}
+          {/* CTA & Mobile Menu Toggle */}
           <div className="flex items-center gap-2.5 sm:gap-3">
             <a
               href="#evaluation-cohort"
@@ -267,6 +267,7 @@ export function Navbar({
               )}
             </button>
           </div>
+          </div>
         </div>
       </header>
 
@@ -298,9 +299,8 @@ export function Navbar({
                   NAVIGATION &amp; PLATFORM
                 </p>
 
-                <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-subtle bg-surface-muted/80 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary">
+                <div className="mt-3 inline-flex items-center rounded-full border border-subtle bg-surface-muted/80 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary">
                   <span>TAKATSO AI — ONLINE &amp; ACTIVE</span>
-                  <span className="h-2 w-2 rounded-full bg-[#22C55E]" aria-hidden="true" />
                 </div>
 
                 <nav className="mt-5 space-y-1" aria-label="Mobile Navigation Links">
