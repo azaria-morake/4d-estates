@@ -56,12 +56,14 @@ def create_session_token(
     email: str,
     secret: str,
     ttl_hours: int = 168,
+    role: str = "realtor",
 ) -> str:
     """Issue a compact HMAC-SHA256 signed session token."""
     now = int(time.time())
     payload = {
         "sub": realtor_id,
         "email": email,
+        "role": role,
         "iat": now,
         "exp": now + max(1, ttl_hours) * 3600,
     }

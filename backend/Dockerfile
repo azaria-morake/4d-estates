@@ -13,6 +13,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 COPY manage_realtors.py ./manage_realtors.py
+COPY manage_buyers.py ./manage_buyers.py
 
 RUN useradd --create-home --shell /bin/bash appuser \
     && mkdir -p /data /media \

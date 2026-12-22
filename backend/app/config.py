@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
     gemini_fallback_model: str = "gemini-3.1-flash-lite"
+    # Dedicated Buyer Workspace model chain (frontier consultative reasoning + fast failover)
+    gemini_buyer_model: str = "gemini-4-hydrogen"
+    gemini_buyer_fallback_models: str = "gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite"
     gemini_timeout_ms: int = 12000
     about_chat_rate_limit_max_requests: int = 10
     about_chat_rate_limit_window_seconds: int = 60
@@ -47,6 +50,9 @@ class Settings(BaseSettings):
     seed_demo_realtor: bool = True
     demo_realtor_email: str = "annalien@remax.co.za"
     demo_realtor_password: str = "4destates-demo"
+    seed_demo_buyer: bool = True
+    demo_buyer_email: str = "buyer@4destates.co.za"
+    demo_buyer_password: str = "4destates-buyer"
     backend_api_key: str = ""
     allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     rate_limit_max_requests: int = 10
@@ -69,9 +75,13 @@ class Settings(BaseSettings):
         "gemini_api_key",
         "gemini_model",
         "gemini_fallback_model",
+        "gemini_buyer_model",
+        "gemini_buyer_fallback_models",
         "session_secret",
         "demo_realtor_email",
         "demo_realtor_password",
+        "demo_buyer_email",
+        "demo_buyer_password",
         "backend_api_key",
         mode="before",
     )
@@ -106,6 +116,27 @@ class Settings(BaseSettings):
     @property
     def cors_origins(self) -> list[str]:
         return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
+
+    @property
+    def buyer_chat_models(self) -> list[str]:
+        candidates: list[str] = []
+        if self.gemini_buyer_model:
+            candidates.append(self.gemini_buyer_model)
+        if self.gemini_buyer_fallback_models:
+            candidates.extend(
+                m.strip() for m in self.gemini_buyer_fallback_models.split(",") if m.strip()
+            )
+        if self.gemini_model:
+            candidates.append(self.gemini_model)
+        if self.gemini_fallback_model:
+            candidates.append(self.gemini_fallback_model)
+        seen: set[str] = set()
+        ordered: list[str] = []
+        for model in candidates:
+            if model not in seen:
+                seen.add(model)
+                ordered.append(model)
+        return ordered
 
     @property
     def resolved_frontend_url(self) -> str:

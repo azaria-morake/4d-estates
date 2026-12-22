@@ -20,5 +20,11 @@ export default async function DashboardStudioDetailPage({
     notFound();
   }
 
-  return <ArtifactStudioClient initialArtifact={artifact} />;
+  return (
+    <ArtifactStudioClient
+      initialArtifact={artifact}
+      initialStep={artifact.assets.length > 0 ? 3 : 2}
+      realtorTierLimit={session.realtor.capacity_limit}
+    />
+  );
 }

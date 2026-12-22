@@ -365,6 +365,15 @@ export function Navbar({
                   </button>
 
                   <Link
+                    href="/buyer/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex w-full items-center gap-3 text-left text-[15px] font-medium text-ink transition-colors hover:text-terracotta"
+                  >
+                    <ExternalLink className="h-4 w-4 shrink-0 text-ink/75" aria-hidden="true" />
+                    <span>Buyer Portal Sign In</span>
+                  </Link>
+
+                  <Link
                     href="/realtor/login"
                     onClick={() => setMobileOpen(false)}
                     className="flex w-full items-center gap-3 text-left text-[15px] font-semibold text-terracotta transition-colors hover:text-terracotta-hover"

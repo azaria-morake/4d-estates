@@ -11,6 +11,8 @@ from .about_chat_service import (
     generate_about_reply,
     is_rate_limit_error,
 )
+from .buyer_routes import router as buyer_router
+from .buyer_store import BuyerStore
 from .config import Settings
 from .email_service import send_early_access_notification
 from .property_match_service import generate_property_match
@@ -52,6 +54,12 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
         realtor_store.seed_demo_workspace_if_empty(
             settings.demo_realtor_email, settings.demo_realtor_password
         )
+    buyer_store = BuyerStore(settings.resolved_sqlite_path)
+    buyer_store.init_db()
+    if settings.seed_demo_buyer:
+        buyer_store.seed_demo_buyer_if_empty(
+            settings.demo_buyer_email, settings.demo_buyer_password
+        )
     settings.resolved_media_dir.mkdir(parents=True, exist_ok=True)
     limiter = RateLimiter(
         max_requests=settings.rate_limit_max_requests,
@@ -78,10 +86,12 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
     application.state.settings = settings
     application.state.store = store
     application.state.realtor_store = realtor_store
+    application.state.buyer_store = buyer_store
     application.state.limiter = limiter
     application.state.about_limiter = about_limiter
 
     application.include_router(realtor_router)
+    application.include_router(buyer_router)
 
     @application.get("/health")
     def health() -> dict[str, object]:

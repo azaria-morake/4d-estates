@@ -90,7 +90,7 @@ def _get_current_realtor(
 
     token = authorization.split(" ", 1)[1].strip()
     claims = verify_session_token(token, settings.resolved_session_secret)
-    if not claims:
+    if not claims or claims.get("role", "realtor") != "realtor":
         raise HTTPException(status_code=401, detail="Session expired or invalid.")
 
     realtor = _get_realtor_store(request).get_realtor_by_id(str(claims["sub"]))

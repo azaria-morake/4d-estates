@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
   Eye,
@@ -42,24 +41,11 @@ export function ArtifactsPortfolioClient({
   realtor: RealtorProfile;
   introductionsCount: number;
 }) {
-  const router = useRouter();
   const [artifacts, setArtifacts] = useState<ArtifactSummary[]>(initialArtifacts);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [showCreateModal, setShowCreateModal] = useState(false);
   const [previewDetail, setPreviewDetail] = useState<ArtifactDetail | null>(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  // Create Artifact form
-  const [title, setTitle] = useState("");
-  const [suburb, setSuburb] = useState("");
-  const [internalAddress, setInternalAddress] = useState("");
-  const [priceZar, setPriceZar] = useState("");
-  const [beds, setBeds] = useState("2");
-  const [baths, setBaths] = useState("2");
-  const [sizeSqm, setSizeSqm] = useState("");
-  const [creating, setCreating] = useState(false);
 
   const liveCount = artifacts.filter((a) => a.status === "live").length;
   const activeCount = artifacts.filter((a) => a.status !== "archived").length;
@@ -85,44 +71,6 @@ export function ArtifactsPortfolioClient({
       );
     });
   }, [artifacts, search, statusFilter]);
-
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    const parsedPrice = Number(priceZar.replace(/[^\d.]/g, ""));
-    if (!title.trim() || !suburb.trim() || !parsedPrice || parsedPrice <= 0) {
-      setError("Please fill in title, suburb, and a valid ZAR price.");
-      return;
-    }
-
-    setCreating(true);
-    try {
-      const res = await fetch("/api/realtor/artifacts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: title.trim(),
-          suburb: suburb.trim(),
-          internal_address: internalAddress.trim(),
-          price_zar: parsedPrice,
-          beds: Number(beds) || 0,
-          baths: Number(baths) || 0,
-          size_sqm: sizeSqm ? Number(sizeSqm) : null,
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(data.detail || "Could not create Property Artifact.");
-        return;
-      }
-      setShowCreateModal(false);
-      router.push(`/dashboard/studio/${data.id}`);
-    } catch {
-      setError("Network error while creating Property Artifact.");
-    } finally {
-      setCreating(false);
-    }
-  };
 
   const handlePreview = async (artifactId: string) => {
     setLoadingPreview(true);
@@ -198,17 +146,13 @@ export function ArtifactsPortfolioClient({
             <option value="archived">Archived</option>
           </select>
 
-          <button
-            type="button"
-            onClick={() => {
-              setError(null);
-              setShowCreateModal(true);
-            }}
+          <Link
+            href="/dashboard/studio"
             className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-ink px-4 text-[13px] font-semibold text-white transition-colors hover:bg-ink/90"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>New Artifact</span>
-          </button>
+          </Link>
         </div>
       </div>
 
@@ -366,167 +310,6 @@ export function ArtifactsPortfolioClient({
           );
         })}
       </div>
-
-      {/* Create Artifact Modal */}
-      {showCreateModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-label="New Property Artifact"
-          onClick={() => setShowCreateModal(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg rounded-[20px] border border-subtle bg-surface p-6 shadow-xl"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-[20px] font-bold text-ink">
-                New Property Artifact
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowCreateModal(false)}
-                aria-label="Close modal"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-subtle text-ink hover:bg-surface-muted"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <p className="mt-1 text-[13px] text-secondary">
-              Enter the basics first, then upload photos and floorplans in the
-              Artifact Studio.
-            </p>
-
-            <form onSubmit={handleCreate} className="mt-4 space-y-3.5">
-              <p className="text-[11.5px] text-muted">
-                <span className="text-terracotta" aria-hidden="true">*</span> Required field
-              </p>
-              <div>
-                <label className="mb-1 block text-[12.5px] font-semibold text-ink">
-                  Artifact Title
-                  <span className="text-terracotta" aria-hidden="true"> *</span>
-                </label>
-                <input
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Sunlit Courtyard Home"
-                  className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13.5px]"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-[12.5px] font-semibold text-ink">
-                    Suburb &amp; City
-                    <span className="text-terracotta" aria-hidden="true"> *</span>
-                  </label>
-                  <input
-                    required
-                    value={suburb}
-                    onChange={(e) => setSuburb(e.target.value)}
-                    placeholder="e.g. Parkhurst, Johannesburg"
-                    className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13.5px]"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-[12.5px] font-semibold text-ink">
-                    Price (ZAR)
-                    <span className="text-terracotta" aria-hidden="true"> *</span>
-                  </label>
-                  <input
-                    required
-                    value={priceZar}
-                    onChange={(e) => setPriceZar(e.target.value)}
-                    placeholder="e.g. 2850000"
-                    className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13.5px]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-[12.5px] font-semibold text-ink">
-                  Internal Street Address{" "}
-                  <span className="font-normal text-muted">
-                    (optional — kept private until viewing confirmed)
-                  </span>
-                </label>
-                <input
-                  value={internalAddress}
-                  onChange={(e) => setInternalAddress(e.target.value)}
-                  placeholder="e.g. 14 Maple Road, Oakdale"
-                  className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13.5px]"
-                />
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="mb-1 block text-[12.5px] font-semibold text-ink">
-                    Beds
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={beds}
-                    onChange={(e) => setBeds(e.target.value)}
-                    className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13.5px]"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-[12.5px] font-semibold text-ink">
-                    Baths
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.5"
-                    value={baths}
-                    onChange={(e) => setBaths(e.target.value)}
-                    className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13.5px]"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-[12.5px] font-semibold text-ink">
-                    Size (m²)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={sizeSqm}
-                    onChange={(e) => setSizeSqm(e.target.value)}
-                    placeholder="112"
-                    className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13.5px]"
-                  />
-                </div>
-              </div>
-
-              {error && (
-                <p className="text-[12.5px] font-medium text-terracotta">
-                  {error}
-                </p>
-              )}
-
-              <div className="flex gap-2.5 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  className="flex-1 rounded-[10px] border border-subtle bg-surface py-2.5 text-[13.5px] font-semibold text-ink hover:bg-surface-muted"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={creating}
-                  className="flex-1 rounded-[10px] bg-terracotta py-2.5 text-[13.5px] font-semibold text-white hover:bg-terracotta-hover disabled:opacity-60"
-                >
-                  {creating ? "Creating..." : "Create & Open Studio"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* Preview as Thenjiwe Modal */}
       {(previewDetail || loadingPreview) && (

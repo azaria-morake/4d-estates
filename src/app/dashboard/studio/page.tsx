@@ -4,16 +4,22 @@ import {
   getServerArtifacts,
   getServerRealtorSession,
 } from "@/lib/realtorServer";
+import { ArtifactStudioClient } from "@/components/realtor/ArtifactStudioClient";
 
 export default async function DashboardStudioIndexPage() {
   const session = await getServerRealtorSession();
   if (!session) redirect("/realtor/login");
 
   const artifacts = await getServerArtifacts(session.token);
-  const coTagging = artifacts.find((a) => a.status === "co_tagging");
-  const target = coTagging || artifacts[0];
-  if (target) {
-    redirect(`/dashboard/studio/${target.id}`);
-  }
-  redirect("/dashboard/artifacts");
+  const activeCount = artifacts.filter((a) => a.status !== "archived").length;
+
+  return (
+    <ArtifactStudioClient
+      initialArtifact={null}
+      existingArtifacts={artifacts}
+      initialStep={1}
+      realtorTierLimit={session.realtor.capacity_limit}
+      activeArtifactCount={activeCount}
+    />
+  );
 }

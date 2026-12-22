@@ -404,3 +404,130 @@ async def send_realtor_invite_email(
         html_body=html_body,
         reply_to=settings.recipient_email,
     )
+
+
+def _format_buyer_invite_content(
+    *,
+    frontend_url: str,
+    full_name: str,
+    email: str,
+    invite_code: str,
+    personal_note: Optional[str] = None,
+) -> tuple[str, str, str]:
+    esc = html.escape
+    first = _first_name(full_name)
+    note_clean = (personal_note or "").strip()
+
+    query = urlencode({"mode": "invite", "code": invite_code, "email": email})
+    activation_url = f"{frontend_url.rstrip('/')}/buyer/login?{query}"
+
+    subject = "Welcome to 4D Estates — Activate Your Buyer Workspace"
+
+    text_lines = [
+        f"Hi {first},",
+        "",
+        "You have been invited to join the 4D Estates Home Buyer Evaluation Cohort.",
+        "",
+    ]
+    if note_clean:
+        text_lines.extend([note_clean, ""])
+    text_lines.extend(
+        [
+            "Your workspace details:",
+            f"- Email: {email}",
+            f"- One-Time Invite Code: {invite_code}",
+            "",
+            f"Activate your workspace: {activation_url}",
+            "",
+            "How it works:",
+            "1. Open the link above and set your own password using your one-time invite code.",
+            "2. Describe your ideal home to Thenjiwe in plain language.",
+            "3. Inspect priority rooms first, save homes to your shortlist, and book briefed viewings.",
+            "",
+            "Questions? Reply directly to this email and our team will assist you.",
+            "— The 4D Estates Team",
+        ]
+    )
+    text_body = "\n".join(text_lines)
+
+    note_block = ""
+    if note_clean:
+        note_block = f"""
+    <div style="margin:0 0 20px 0;padding:14px 16px;background-color:#FDF8F6;border-left:3px solid #C86D51;border-radius:8px;font-size:14px;line-height:1.55;color:#18181B;">
+      {esc(note_clean)}
+    </div>"""
+
+    html_body = f"""<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;background-color:#0F0F10;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#F4F4F5;">
+  <div style="max-width:580px;margin:0 auto;background:#161618;border:1px solid #2A2A2E;border-radius:18px;padding:32px;">
+    <div style="margin-bottom:20px;">
+      <p style="margin:0;font-size:15px;font-weight:800;letter-spacing:0.06em;color:#F4F4F5;">
+        4D ESTATES
+      </p>
+      <p style="margin:6px 0 0 0;font-family:'SFMono-Regular',Consolas,monospace;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#C86D51;">
+        Buyer Cohort Invitation
+      </p>
+    </div>
+
+    <h1 style="margin:0 0 12px 0;font-size:24px;line-height:1.2;font-weight:800;color:#F4F4F5;">
+      Welcome to 4D Estates, {esc(first)}.
+    </h1>
+    <p style="margin:0 0 20px 0;font-size:15px;line-height:1.6;color:#A1A1AA;">
+      Skip the endless listing grids. Describe the life, light, and rooms you care about to Thenjiwe, and let her bring verified Property Artifacts directly to you.
+    </p>
+    {note_block}
+
+    <div style="margin:0 0 20px 0;padding:18px 20px;background-color:#1F1F22;border:1px solid #2A2A2E;border-radius:14px;text-align:center;">
+      <p style="margin:0 0 6px 0;font-family:'SFMono-Regular',Consolas,monospace;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#A1A1AA;">
+        One-Time Invite Code
+      </p>
+      <p style="margin:0;font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace;font-size:24px;font-weight:700;letter-spacing:0.14em;color:#F4F4F5;">
+        {esc(invite_code)}
+      </p>
+    </div>
+
+    <div style="margin:0 0 24px 0;text-align:center;">
+      <a href="{esc(activation_url)}" style="display:inline-block;background-color:#C86D51;color:#FFFFFF;text-decoration:none;font-size:14.5px;font-weight:600;padding:13px 26px;border-radius:10px;">
+        Activate Your Buyer Workspace &rarr;
+      </a>
+    </div>
+
+    <p style="margin:0 0 12px 0;font-size:12px;line-height:1.55;color:#A1A1AA;">
+      If the button doesn&rsquo;t open, copy this link into your browser:<br />
+      <a href="{esc(activation_url)}" style="color:#C86D51;word-break:break-all;text-decoration:none;">{esc(activation_url)}</a>
+    </p>
+    <p style="margin:0;font-size:12px;color:#71717A;">
+      Questions? Reply directly to this email &middot; Protected under POPIA
+    </p>
+  </div>
+</body>
+</html>"""
+
+    return subject, text_body, html_body
+
+
+async def send_buyer_invite_email(
+    settings: Settings,
+    *,
+    to_email: str,
+    full_name: str,
+    invite_code: str,
+    personal_note: Optional[str] = None,
+) -> tuple[str, Optional[str]]:
+    """Send a branded 4D Estates Buyer Evaluation Cohort invitation email."""
+    subject, text_body, html_body = _format_buyer_invite_content(
+        frontend_url=settings.resolved_frontend_url,
+        full_name=full_name,
+        email=to_email,
+        invite_code=invite_code,
+        personal_note=personal_note,
+    )
+    return await send_email(
+        settings,
+        to_email=to_email,
+        subject=subject,
+        text_body=text_body,
+        html_body=html_body,
+        reply_to=settings.recipient_email,
+    )

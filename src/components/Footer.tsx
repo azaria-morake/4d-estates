@@ -75,6 +75,15 @@ export function Footer() {
               |
             </span>
             <a
+              href="/buyer/login"
+              className="font-semibold text-ink transition-colors hover:text-terracotta focus:outline-none focus-visible:underline"
+            >
+              Buyer Portal
+            </a>
+            <span className="text-subtle" aria-hidden="true">
+              |
+            </span>
+            <a
               href="/realtor/login"
               className="font-semibold text-terracotta transition-colors hover:text-terracotta-hover focus:outline-none focus-visible:underline"
             >
