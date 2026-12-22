@@ -357,3 +357,91 @@ def test_co_tag_with_mocked_gemini_and_settings_update(tmp_path: Path) -> None:
     assert saved.status_code == 200
     assert saved.json()["realtor"]["agency_name"] == "RE/MAX Dazzle Updated"
     assert saved.json()["realtor"]["availability_rules"]["blocked_dates"] == ["2026-12-25"]
+
+
+def test_admin_invite_dispatches_styled_email_via_resend(tmp_path: Path) -> None:
+    import asyncio
+    from unittest.mock import AsyncMock
+    from app.email_service import send_realtor_credentials_email
+
+    client = _make_client(
+        tmp_path,
+        backend_api_key="admin-key-123",
+        email_provider="resend",
+        resend_api_key="re_test_key",
+        recipient_email="earlyaccess@4destates.co.za",
+        frontend_url="https://4destates.co.za/",
+    )
+
+    captured_calls: list[dict[str, object]] = []
+
+    async def fake_post(url: str, **kwargs: object) -> SimpleNamespace:
+        captured_calls.append({"url": url, **kwargs})
+        return SimpleNamespace(status_code=200, text='{"id":"email_123"}')
+
+    mock_http = MagicMock()
+    mock_http.__aenter__ = AsyncMock(return_value=mock_http)
+    mock_http.__aexit__ = AsyncMock(return_value=False)
+    mock_http.post = AsyncMock(side_effect=fake_post)
+
+    with patch("app.email_service.httpx.AsyncClient", return_value=mock_http):
+        res = client.post(
+            "/api/v1/admin/realtors/invite",
+            headers={"X-API-Key": "admin-key-123"},
+            json={
+                "email": "thabo@agency.co.za",
+                "full_name": "Thabo Mokoena",
+                "agency_name": "Pam Golding <Sandton>",
+                "capacity_tier": "team",
+                "send_email": True,
+                "personal_note": "Excited to have your portfolio in Cohort #1 & <test>!",
+            },
+        )
+
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["email_dispatched"] is True
+    assert body["email_error"] is None
+    assert len(captured_calls) == 1
+
+    payload = captured_calls[0]["json"]
+    assert payload["to"] == ["thabo@agency.co.za"]
+    assert payload["reply_to"] == "earlyaccess@4destates.co.za"
+    assert body["invite_code"] in payload["html"]
+    assert "mode=invite" in payload["html"]
+    assert "email=thabo%40agency.co.za" in payload["html"]
+    assert "Pam Golding &lt;Sandton&gt;" in payload["html"]
+    assert "Excited to have your portfolio in Cohort #1 &amp; &lt;test&gt;!" in payload["html"]
+    assert ("tak" + "atso") not in payload["html"].lower()
+    assert "Thenjiwe" in payload["html"]
+
+    # Also verify credentials email template
+    captured_calls.clear()
+    settings = Settings(
+        sqlite_path=str(tmp_path / "test_realtor.db"),
+        email_provider="resend",
+        resend_api_key="re_test_key",
+        recipient_email="earlyaccess@4destates.co.za",
+        frontend_url="https://4destates.co.za",
+    )
+    with patch("app.email_service.httpx.AsyncClient", return_value=mock_http):
+        status, _ = asyncio.run(
+            send_realtor_credentials_email(
+                settings,
+                to_email="naledi@agency.co.za",
+                full_name="Naledi Dlamini",
+                agency_name="Oakdale Realty",
+                capacity_tier="solo",
+                password="temp-pass-<99>",
+                personal_note="Welcome aboard!",
+            )
+        )
+    assert status == "sent"
+    assert len(captured_calls) == 1
+    cred_payload = captured_calls[0]["json"]
+    assert cred_payload["to"] == ["naledi@agency.co.za"]
+    assert cred_payload["reply_to"] == "earlyaccess@4destates.co.za"
+    assert "temp-pass-&lt;99&gt;" in cred_payload["html"]
+    assert "email=naledi%40agency.co.za" in cred_payload["html"]
+    assert ("tak" + "atso") not in cred_payload["html"].lower()
+

@@ -17,6 +17,7 @@ from fastapi.responses import FileResponse
 
 from .co_tag_service import generate_co_tags
 from .config import Settings
+from .email_service import send_realtor_invite_email
 from .media_service import (
     compute_directory_bytes,
     delete_media_file,
@@ -179,7 +180,7 @@ def realtor_me(
 
 
 @router.post("/api/v1/admin/realtors/invite", response_model=AdminInviteResponse)
-def admin_create_invite(
+async def admin_create_invite(
     payload: AdminInviteRequest,
     request: Request,
     x_api_key: Optional[str] = Header(default=None),
@@ -199,7 +200,31 @@ def admin_create_invite(
         agency_name=payload.agency_name,
         capacity_tier=payload.capacity_tier,
     )
-    return AdminInviteResponse(ok=True, **created)
+
+    email_dispatched = False
+    email_error: Optional[str] = None
+    if payload.send_email:
+        try:
+            await send_realtor_invite_email(
+                settings,
+                to_email=created["email"],
+                full_name=created["full_name"],
+                agency_name=created["agency_name"],
+                capacity_tier=created["capacity_tier"],
+                invite_code=created["invite_code"],
+                personal_note=payload.personal_note,
+            )
+            email_dispatched = True
+        except Exception as exc:
+            logger.exception("Failed to send invite email to %s", created["email"])
+            email_error = str(exc)
+
+    return AdminInviteResponse(
+        ok=True,
+        email_dispatched=email_dispatched,
+        email_error=email_error,
+        **created,
+    )
 
 
 # ---------- Introductions ----------

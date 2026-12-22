@@ -73,6 +73,8 @@ class AdminInviteRequest(BaseModel):
     full_name: str = Field(min_length=2, max_length=120)
     agency_name: str = Field(default="", max_length=140)
     capacity_tier: CapacityTier = "solo"
+    send_email: bool = False
+    personal_note: Optional[str] = Field(default=None, max_length=600)
 
 
 class AdminInviteResponse(BaseModel):
@@ -82,6 +84,8 @@ class AdminInviteResponse(BaseModel):
     full_name: str
     agency_name: str
     capacity_tier: CapacityTier
+    email_dispatched: bool = False
+    email_error: Optional[str] = None
 
 
 class ArtifactAssetOut(BaseModel):

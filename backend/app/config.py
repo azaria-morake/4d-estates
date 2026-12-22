@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     email_provider: Literal["console", "smtp", "resend"] = "console"
     recipient_email: str = "earlyaccess@4destates.co.za"
     from_email: str = "4D Estates Early Access <no-reply@4destates.co.za>"
+    frontend_url: str = "https://4destates.co.za"
 
     # SMTP configuration (Google Workspace, Microsoft 365, Zoho, Xneelo, etc.)
     smtp_host: str = ""
@@ -60,6 +61,7 @@ class Settings(BaseSettings):
     @field_validator(
         "recipient_email",
         "from_email",
+        "frontend_url",
         "smtp_host",
         "smtp_user",
         "smtp_password",
@@ -104,3 +106,7 @@ class Settings(BaseSettings):
     @property
     def cors_origins(self) -> list[str]:
         return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
+
+    @property
+    def resolved_frontend_url(self) -> str:
+        return (self.frontend_url or "https://4destates.co.za").rstrip("/")

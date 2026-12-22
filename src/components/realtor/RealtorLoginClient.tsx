@@ -8,15 +8,23 @@ import { LogoLockup } from "@/components/BrandMarks";
 
 type AuthMode = "login" | "invite";
 
-export function RealtorLoginClient() {
+export function RealtorLoginClient({
+  initialMode = "login",
+  initialCode = "",
+  initialEmail = "",
+}: {
+  initialMode?: AuthMode;
+  initialCode?: string;
+  initialEmail?: string;
+}) {
   const router = useRouter();
-  const [mode, setMode] = useState<AuthMode>("login");
-  const [email, setEmail] = useState("");
+  const [mode, setMode] = useState<AuthMode>(initialMode);
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   // Invite activation fields
-  const [inviteCode, setInviteCode] = useState("");
+  const [inviteCode, setInviteCode] = useState(initialCode);
   const [fullName, setFullName] = useState("");
   const [agencyName, setAgencyName] = useState("");
 
