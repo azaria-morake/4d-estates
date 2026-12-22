@@ -343,7 +343,7 @@ export function BuyerDiscoverClient({
           <button
             type="button"
             onClick={handleNewConversation}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#2A2A2E] bg-[#1F1F22] px-3.5 text-[12.5px] font-semibold text-[#F4F4F5] hover:border-[#C86D51]/60"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#2A2A2E] bg-[#1F1F22] px-3.5 text-[12.5px] font-semibold text-[#F4F4F5] hover:border-[#C86D51]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>New Conversation</span>
@@ -362,7 +362,7 @@ export function BuyerDiscoverClient({
                     onClick={() => handleSwitchConversation(conv.id)}
                     className={`flex w-full items-center justify-between rounded-[8px] px-2.5 py-2 text-left text-[12.5px] transition-colors ${
                       conv.id === activeConvId
-                        ? "bg-[#C86D51]/15 font-semibold text-[#F4F4F5]"
+                        ? "bg-[#C86D51] font-semibold text-white"
                         : "text-[#A1A1AA] hover:bg-[#1F1F22] hover:text-[#F4F4F5]"
                     }`}
                   >
@@ -378,7 +378,7 @@ export function BuyerDiscoverClient({
       {/* Chat Thread */}
       <div className="flex-1 space-y-6 py-6">
         {activePinnedId && (
-          <div className="flex items-center justify-between rounded-[10px] border border-[#C86D51]/35 bg-[#C86D51]/10 px-3.5 py-2 text-[12.5px] text-[#E8A08A]">
+          <div className="flex items-center justify-between rounded-[10px] border border-[#C86D51] bg-[#C86D51] px-3.5 py-2 text-[12.5px] font-medium text-white">
             <span>Focused on your shortlisted Property Artifact.</span>
             <button
               type="button"
@@ -407,7 +407,7 @@ export function BuyerDiscoverClient({
                   key={prompt}
                   type="button"
                   onClick={() => void sendMessage(prompt)}
-                  className="rounded-full border border-[#2A2A2E] bg-[#161618] px-4 py-2 text-left text-[12.5px] font-medium text-[#E4E4E7] transition-colors hover:border-[#C86D51]/60 hover:bg-[#1F1F22]"
+                  className="rounded-full border border-[#2A2A2E] bg-[#161618] px-4 py-2 text-left text-[12.5px] font-medium text-[#E4E4E7] transition-colors hover:border-[#C86D51] hover:bg-[#1F1F22]"
                 >
                   {prompt}
                 </button>
@@ -562,8 +562,8 @@ export function BuyerDiscoverClient({
                                 disabled={isSaved}
                                 className={`inline-flex h-9 items-center gap-1.5 rounded-[10px] border px-4 text-[13px] font-semibold transition-colors ${
                                   isSaved
-                                    ? "border-[#3D5A4C] bg-[#3D5A4C]/20 text-[#9BC1AE]"
-                                    : "border-[#2A2A2E] bg-[#1F1F22] text-[#F4F4F5] hover:border-[#C86D51]/50"
+                                    ? "border-[#3D5A4C] bg-[#3D5A4C] text-white"
+                                    : "border-[#2A2A2E] bg-[#1F1F22] text-[#F4F4F5] hover:border-[#C86D51]"
                                 }`}
                               >
                                 <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
@@ -585,7 +585,7 @@ export function BuyerDiscoverClient({
                           type="button"
                           disabled={sending}
                           onClick={() => handleFollowUp(chip, firstCard)}
-                          className="rounded-full border border-[#2A2A2E] bg-[#161618] px-3.5 py-1.5 text-[12px] font-medium text-[#D4D4D8] transition-colors hover:border-[#C86D51]/60 hover:bg-[#1F1F22] disabled:opacity-50"
+                          className="rounded-full border border-[#2A2A2E] bg-[#161618] px-3.5 py-1.5 text-[12px] font-medium text-[#D4D4D8] transition-colors hover:border-[#C86D51] hover:bg-[#1F1F22] disabled:opacity-50"
                         >
                           {chip}
                         </button>
@@ -646,7 +646,7 @@ export function BuyerDiscoverClient({
                 )}
 
                 {streamPhase === "searching" && (
-                  <div className="inline-flex items-center rounded-[10px] border border-[#C86D51]/35 bg-[#C86D51]/10 px-3.5 py-2 font-mono text-[11.5px] text-[#E8A08A]">
+                  <div className="inline-flex items-center rounded-[10px] border border-[#C86D51] bg-[#C86D51] px-3.5 py-2 font-mono text-[11.5px] font-semibold text-white">
                     Reviewing live Property Artifacts...
                   </div>
                 )}

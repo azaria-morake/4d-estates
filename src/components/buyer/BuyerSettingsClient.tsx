@@ -132,13 +132,13 @@ export function BuyerSettingsClient({
       {error && (
         <p
           role="alert"
-          className="mt-4 rounded-[10px] border border-[#C86D51]/40 bg-[#C86D51]/10 px-4 py-2.5 text-[13px] font-medium text-[#E8A08A]"
+          className="mt-4 rounded-[10px] border border-[#C86D51] bg-[#C86D51] px-4 py-2.5 text-[13px] font-medium text-white"
         >
           {error}
         </p>
       )}
       {notice && (
-        <p className="mt-4 rounded-[10px] border border-[#3D5A4C]/50 bg-[#3D5A4C]/18 px-4 py-2.5 text-[13px] font-medium text-[#9BC1AE]">
+        <p className="mt-4 rounded-[10px] border border-[#3D5A4C] bg-[#3D5A4C] px-4 py-2.5 text-[13px] font-medium text-white">
           {notice}
         </p>
       )}
@@ -195,7 +195,7 @@ export function BuyerSettingsClient({
                 />
                 <button
                   type="submit"
-                  className="inline-flex h-9 items-center gap-1 rounded-full border border-[#2A2A2E] bg-[#1F1F22] px-3.5 text-[12px] font-semibold text-[#F4F4F5] hover:border-[#C86D51]/50"
+                  className="inline-flex h-9 items-center gap-1 rounded-full border border-[#2A2A2E] bg-[#1F1F22] px-3.5 text-[12px] font-semibold text-[#F4F4F5] hover:border-[#C86D51]"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   Add
@@ -242,7 +242,7 @@ export function BuyerSettingsClient({
                       onClick={() => setMinBeds(n)}
                       className={`rounded-[8px] px-3 py-1.5 text-[12px] font-semibold transition-colors ${
                         minBeds === n
-                          ? "border border-[#C86D51]/50 bg-[#C86D51]/20 text-[#F4F4F5]"
+                          ? "border border-[#C86D51] bg-[#C86D51] text-white"
                           : "text-[#A1A1AA] hover:text-[#F4F4F5]"
                       }`}
                     >
@@ -258,7 +258,7 @@ export function BuyerSettingsClient({
                       onClick={() => setMinBaths(n)}
                       className={`rounded-[8px] px-3 py-1.5 text-[12px] font-semibold transition-colors ${
                         minBaths === n
-                          ? "border border-[#C86D51]/50 bg-[#C86D51]/20 text-[#F4F4F5]"
+                          ? "border border-[#C86D51] bg-[#C86D51] text-white"
                           : "text-[#A1A1AA] hover:text-[#F4F4F5]"
                       }`}
                     >
@@ -278,14 +278,14 @@ export function BuyerSettingsClient({
                 {nonNegs.map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#C86D51]/35 bg-[#C86D51]/12 px-3 py-1 text-[12px] font-medium text-[#F4F4F5]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#C86D51] bg-[#C86D51] px-3 py-1 text-[12px] font-semibold text-white"
                   >
                     <span>{tag}</span>
                     <button
                       type="button"
                       onClick={() => setNonNegs((p) => p.filter((x) => x !== tag))}
                       aria-label={`Remove ${tag}`}
-                      className="text-[#E8A08A] hover:text-white"
+                      className="text-white/90 hover:text-white"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -310,7 +310,7 @@ export function BuyerSettingsClient({
                 />
                 <button
                   type="submit"
-                  className="inline-flex h-9 items-center gap-1 rounded-full border border-[#2A2A2E] bg-[#1F1F22] px-3.5 text-[12px] font-semibold text-[#F4F4F5] hover:border-[#C86D51]/50"
+                  className="inline-flex h-9 items-center gap-1 rounded-full border border-[#2A2A2E] bg-[#1F1F22] px-3.5 text-[12px] font-semibold text-[#F4F4F5] hover:border-[#C86D51]"
                 >
                   Add
                 </button>
@@ -335,7 +335,7 @@ export function BuyerSettingsClient({
                     "living"
                   )
                 }
-                className="rounded-[10px] border border-[#2A2A2E] bg-[#1F1F22] px-5 py-2.5 text-[13px] font-semibold text-[#F4F4F5] hover:border-[#C86D51]/60 disabled:opacity-60"
+                className="rounded-[10px] border border-[#2A2A2E] bg-[#1F1F22] px-5 py-2.5 text-[13px] font-semibold text-[#F4F4F5] hover:border-[#C86D51] disabled:opacity-60"
               >
                 {saving === "living" ? "Saving..." : "Save Living Profile"}
               </button>
@@ -357,7 +357,7 @@ export function BuyerSettingsClient({
                 type="button"
                 disabled={saving === "history"}
                 onClick={handleClearHistory}
-                className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#2A2A2E] bg-[#1F1F22] px-4 text-[12.5px] font-semibold text-[#F4F4F5] hover:border-[#C86D51]/50 disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#2A2A2E] bg-[#1F1F22] px-4 text-[12.5px] font-semibold text-[#F4F4F5] hover:border-[#C86D51] disabled:opacity-50"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Clear Chat History</span>
@@ -366,7 +366,7 @@ export function BuyerSettingsClient({
                 type="button"
                 disabled={saving === "memory"}
                 onClick={handleResetMemory}
-                className="inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-[12.5px] font-semibold text-[#E8A08A] hover:bg-[#C86D51]/10 disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#2A2A2E] bg-[#1F1F22] px-4 text-[12.5px] font-semibold text-[#F4F4F5] hover:border-[#C86D51] hover:bg-[#C86D51] hover:text-white disabled:opacity-50"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Reset Thenjiwe&apos;s Memory</span>
@@ -494,20 +494,20 @@ export function BuyerSettingsClient({
                   "contact"
                 )
               }
-              className="mt-5 h-10 w-full rounded-[10px] border border-[#2A2A2E] bg-[#1F1F22] text-[13px] font-semibold text-[#F4F4F5] hover:border-[#C86D51]/60 disabled:opacity-60"
+              className="mt-5 h-10 w-full rounded-[10px] border border-[#2A2A2E] bg-[#1F1F22] text-[13px] font-semibold text-[#F4F4F5] hover:border-[#C86D51] disabled:opacity-60"
             >
               {saving === "contact" ? "Saving..." : "Update Contact Info"}
             </button>
           </section>
 
-          <section className="rounded-[20px] border border-[#C86D51]/30 bg-[#C86D51]/10 p-5">
-            <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#E8A08A]">
+          <section className="rounded-[20px] border border-[#C86D51] bg-[#C86D51] p-5 text-white">
+            <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#FDECE6]">
               Early Access Status
             </p>
-            <p className="mt-1.5 text-[14px] font-bold text-[#F4F4F5]">
+            <p className="mt-1.5 text-[14px] font-bold text-white">
               Evaluation Cohort — Buyer
             </p>
-            <p className="mt-1 text-[12.5px] text-[#D4D4D8]">
+            <p className="mt-1 text-[12.5px] text-white">
               Thenjiwe Intelligence: Active &amp; Guided
             </p>
           </section>
@@ -523,7 +523,7 @@ export function BuyerSettingsClient({
             <button
               type="button"
               onClick={() => setShowDeleteModal(true)}
-              className="mt-3.5 inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#C86D51]/45 px-4 text-[12.5px] font-semibold text-[#E8A08A] hover:bg-[#C86D51] hover:text-white"
+              className="mt-3.5 inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#C86D51] bg-[#1F1F22] px-4 text-[12.5px] font-semibold text-[#F4F4F5] hover:bg-[#C86D51] hover:text-white"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Delete Account</span>

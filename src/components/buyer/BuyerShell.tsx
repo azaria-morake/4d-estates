@@ -104,21 +104,27 @@ export function BuyerShell({
                 onClick={() => setMobileOpen(false)}
                 className={`flex items-center justify-between rounded-[10px] px-3 py-2.5 text-[13.5px] transition-colors ${
                   item.active
-                    ? "border border-[#C86D51]/35 bg-[#C86D51]/12 font-semibold text-[#F4F4F5]"
+                    ? "border border-[#C86D51] bg-[#C86D51] font-semibold text-white"
                     : "border border-transparent font-medium text-[#A1A1AA] hover:bg-[#1F1F22] hover:text-[#F4F4F5]"
                 }`}
               >
                 <span className="flex items-center gap-2.5">
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
-                      item.active ? "text-[#C86D51]" : "text-[#A1A1AA]"
+                      item.active ? "text-white" : "text-[#A1A1AA]"
                     }`}
                     aria-hidden="true"
                   />
                   <span>{item.label}</span>
                 </span>
                 {item.badge !== null && (
-                  <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-[#C86D51]/20 px-1.5 py-0.5 text-[11px] font-semibold text-[#E8A08A]">
+                  <span
+                    className={`inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${
+                      item.active
+                        ? "bg-[#141416] text-white"
+                        : "bg-[#C86D51] text-white"
+                    }`}
+                  >
                     {item.badge}
                   </span>
                 )}

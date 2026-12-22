@@ -332,7 +332,7 @@ export function BuyerLoginClient({
             {error && (
               <p
                 role="alert"
-                className="rounded-lg border border-[#C86D51]/40 bg-[#C86D51]/10 px-3 py-2 text-[13px] font-medium text-[#E8A08A]"
+                className="rounded-lg border border-[#C86D51] bg-[#C86D51] px-3 py-2 text-[13px] font-medium text-white"
               >
                 {error}
               </p>

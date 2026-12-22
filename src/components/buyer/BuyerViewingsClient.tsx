@@ -167,8 +167,8 @@ export function BuyerViewingsClient({
               >
                 {/* Date & Slot */}
                 <div className="lg:col-span-2">
-                  <div className="rounded-[12px] border border-[#C86D51]/30 bg-[#C86D51]/10 px-3 py-2.5">
-                    <p className="font-mono text-[11px] font-semibold uppercase tracking-wide text-[#E8A08A]">
+                  <div className="rounded-[12px] border border-[#C86D51] bg-[#C86D51] px-3 py-2.5">
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-wide text-white">
                       {viewing.requested_slot}
                     </p>
                   </div>
@@ -224,7 +224,7 @@ export function BuyerViewingsClient({
                   )}
 
                   {/* Brief Sent */}
-                  <div className="mt-3 rounded-[12px] border border-[#2A2A2E] bg-[#1F1F22]/75 p-3">
+                  <div className="mt-3 rounded-[12px] border border-[#2A2A2E] bg-[#1F1F22] p-3">
                     <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#F4F4F5]">
                       <MessageSquare className="h-3.5 w-3.5 text-[#C86D51]" aria-hidden="true" />
                       <span>Brief sent by Thenjiwe on your behalf</span>
@@ -253,7 +253,7 @@ export function BuyerViewingsClient({
                   <button
                     type="button"
                     onClick={() => handleDownloadIcs(viewing)}
-                    className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[10px] border border-[#2A2A2E] bg-[#1F1F22] px-3 text-[12px] font-semibold text-[#F4F4F5] hover:border-[#C86D51]/50"
+                    className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[10px] border border-[#2A2A2E] bg-[#1F1F22] px-3 text-[12px] font-semibold text-[#F4F4F5] hover:border-[#C86D51]"
                   >
                     <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Add to Calendar</span>

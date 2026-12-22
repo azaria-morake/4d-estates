@@ -124,14 +124,14 @@ export function BookViewingModal({
         </div>
 
         {confirmedSlot ? (
-          <div className="mt-5 rounded-[14px] border border-[#3D5A4C]/60 bg-[#3D5A4C]/18 p-4 text-center">
-            <span className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#3D5A4C] text-white">
+          <div className="mt-5 rounded-[14px] border border-[#3D5A4C] bg-[#3D5A4C] p-5 text-center text-white">
+            <span className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#3D5A4C]">
               <Check className="h-5 w-5" aria-hidden="true" />
             </span>
-            <p className="mt-3 text-[15px] font-semibold text-[#F4F4F5]">
+            <p className="mt-3 text-[15px] font-semibold text-white">
               {existingViewingId ? "New time requested" : "Viewing request sent"}
             </p>
-            <p className="mt-1 text-[13px] text-[#A1A1AA]">
+            <p className="mt-1 text-[13px] text-[#E4EFE9]">
               {confirmedSlot}. The realtor has received your brief and will reveal
               the exact street address upon confirmation.
             </p>
@@ -139,7 +139,7 @@ export function BookViewingModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 rounded-[10px] border border-[#2A2A2E] bg-[#1F1F22] py-2.5 text-[13px] font-semibold text-[#F4F4F5]"
+                className="flex-1 rounded-[10px] border border-[#2A2A2E] bg-[#161618] py-2.5 text-[13px] font-semibold text-white hover:bg-[#1F1F22]"
               >
                 Done
               </button>
@@ -164,7 +164,7 @@ export function BookViewingModal({
                 style={
                   {
                     "--rdp-accent-color": "#C86D51",
-                    "--rdp-accent-background-color": "rgba(200,109,81,0.22)",
+                    "--rdp-accent-background-color": "#C86D51",
                   } as React.CSSProperties
                 }
               />
@@ -179,7 +179,7 @@ export function BookViewingModal({
                   className={`rounded-[10px] border px-2 py-2 text-[12px] font-semibold transition-colors ${
                     pickedSlot === slot
                       ? "border-[#C86D51] bg-[#C86D51] text-white"
-                      : "border-[#2A2A2E] bg-[#1F1F22] text-[#E4E4E7] hover:border-[#C86D51]/50"
+                      : "border-[#2A2A2E] bg-[#1F1F22] text-[#E4E4E7] hover:border-[#C86D51]"
                   }`}
                 >
                   {slot}

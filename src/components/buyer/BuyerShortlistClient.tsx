@@ -10,13 +10,13 @@ function viewingBadge(status: SavedArtifact["viewing_status"], slot: string | nu
   if (status === "confirmed") {
     return {
       text: slot ? `Confirmed · ${slot}` : "Confirmed",
-      cls: "bg-[#3D5A4C]/25 text-[#9BC1AE] border border-[#3D5A4C]/50",
+      cls: "bg-[#3D5A4C] text-white border border-[#3D5A4C]",
     };
   }
   if (status === "pending") {
     return {
       text: "Pending Realtor Confirm",
-      cls: "bg-[#C86D51]/18 text-[#E8A08A] border border-[#C86D51]/35",
+      cls: "bg-[#C86D51] text-white border border-[#C86D51]",
     };
   }
   if (status === "rescheduled") {
@@ -181,7 +181,7 @@ export function BuyerShortlistClient({
                       {item.size_sqm ? ` · ${item.size_sqm} m²` : ""}
                     </p>
 
-                    <div className="mt-3 rounded-[10px] border border-[#C86D51]/25 bg-[#C86D51]/8 px-3 py-2.5 text-[12px] leading-relaxed text-[#E4E4E7]">
+                    <div className="mt-3 rounded-[10px] border border-[#2A2A2E] bg-[#1F1F22] px-3 py-2.5 text-[12px] leading-relaxed text-[#F4F4F5]">
                       <span className="inline-flex items-start gap-1.5">
                         <MessageSquare
                           className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C86D51]"
@@ -195,7 +195,7 @@ export function BuyerShortlistClient({
                   <div className="mt-4 grid grid-cols-2 gap-2.5">
                     <Link
                       href={`/buyer?artifact=${encodeURIComponent(item.artifact_id)}`}
-                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] border border-[#2A2A2E] bg-[#1F1F22] px-3 text-[12.5px] font-semibold text-[#F4F4F5] hover:border-[#C86D51]/50"
+                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] border border-[#2A2A2E] bg-[#1F1F22] px-3 text-[12.5px] font-semibold text-[#F4F4F5] hover:border-[#C86D51]"
                     >
                       Ask Thenjiwe
                     </Link>

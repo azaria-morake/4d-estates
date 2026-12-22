@@ -157,7 +157,7 @@ def _format_realtor_invite_content(
     note_block = ""
     if note_clean:
         note_block = f"""
-    <div style="margin:0 0 20px 0;padding:14px 16px;background-color:#FDF8F6;border-left:3px solid #C86D51;border-radius:8px;font-size:14px;line-height:1.55;color:#18181B;">
+    <div style="margin:0 0 20px 0;padding:14px 16px;background-color:#F8F7F4;border:1px solid #E4E2DD;border-radius:10px;font-size:14px;line-height:1.55;color:#18181B;">
       {esc(note_clean)}
     </div>"""
 
@@ -453,7 +453,7 @@ def _format_buyer_invite_content(
     note_block = ""
     if note_clean:
         note_block = f"""
-    <div style="margin:0 0 20px 0;padding:14px 16px;background-color:#FDF8F6;border-left:3px solid #C86D51;border-radius:8px;font-size:14px;line-height:1.55;color:#18181B;">
+    <div style="margin:0 0 20px 0;padding:14px 16px;background-color:#1F1F22;border:1px solid #2A2A2E;border-radius:10px;font-size:14px;line-height:1.55;color:#F4F4F5;">
       {esc(note_clean)}
     </div>"""
 
