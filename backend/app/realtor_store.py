@@ -257,9 +257,19 @@ class RealtorStore:
     ) -> dict[str, Any]:
         realtor_id = str(uuid.uuid4())
         now = _now_iso()
+        email_clean = email.strip().lower()
         rules_json = json.dumps(availability_rules or DEFAULT_AVAILABILITY_RULES)
         tier = capacity_tier if capacity_tier in TIER_LIMITS else "solo"
         with self._connect() as conn:
+            existing = conn.execute(
+                "SELECT id FROM realtors WHERE email = ? COLLATE NOCASE",
+                (email_clean,),
+            ).fetchone()
+            if existing:
+                raise ValueError(
+                    f"A realtor account for {email_clean} is already registered. "
+                    "Delete it first or use reset-password."
+                )
             conn.execute(
                 """
                 INSERT INTO realtors (
@@ -272,7 +282,7 @@ class RealtorStore:
                     realtor_id,
                     full_name.strip(),
                     agency_name.strip(),
-                    email.strip().lower(),
+                    email_clean,
                     hash_password(password),
                     phone.strip(),
                     tier,
@@ -404,8 +414,22 @@ class RealtorStore:
     ) -> dict[str, Any]:
         code = generate_invite_code()
         now = _now_iso()
+        email_clean = email.strip().lower()
         tier = capacity_tier if capacity_tier in TIER_LIMITS else "solo"
         with self._connect() as conn:
+            existing = conn.execute(
+                "SELECT id FROM realtors WHERE email = ? COLLATE NOCASE",
+                (email_clean,),
+            ).fetchone()
+            if existing:
+                raise ValueError(
+                    f"A realtor account for {email_clean} is already registered. "
+                    "Delete it first or use reset-password."
+                )
+            conn.execute(
+                "DELETE FROM realtor_invites WHERE email = ? COLLATE NOCASE AND used_at IS NULL",
+                (email_clean,),
+            )
             conn.execute(
                 """
                 INSERT INTO realtor_invites (
@@ -413,12 +437,12 @@ class RealtorStore:
                 )
                 VALUES (?, ?, ?, ?, ?, NULL, ?)
                 """,
-                (code, email.strip().lower(), full_name.strip(), agency_name.strip(), tier, now),
+                (code, email_clean, full_name.strip(), agency_name.strip(), tier, now),
             )
             conn.commit()
         return {
             "invite_code": code,
-            "email": email.strip().lower(),
+            "email": email_clean,
             "full_name": full_name.strip(),
             "agency_name": agency_name.strip(),
             "capacity_tier": tier,

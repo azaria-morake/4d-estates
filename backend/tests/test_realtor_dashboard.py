@@ -530,3 +530,75 @@ def test_self_service_and_admin_account_deletion_cascades_and_allows_reinvite(
     assert admin_del.json()["deletedInvites"] == 1
 
 
+def test_duplicate_registered_email_cannot_receive_invite_or_email(
+    tmp_path: Path,
+) -> None:
+    from unittest.mock import AsyncMock
+
+    client = _make_client(
+        tmp_path,
+        backend_api_key="admin-key-123",
+        email_provider="resend",
+        resend_api_key="re_test_key",
+    )
+    api_headers = {"X-API-Key": "admin-key-123"}
+
+    # Demo account annalien@remax.co.za is already registered
+    mock_http = MagicMock()
+    mock_http.__aenter__ = AsyncMock(return_value=mock_http)
+    mock_http.__aexit__ = AsyncMock(return_value=False)
+    mock_http.post = AsyncMock()
+
+    with patch("app.email_service.httpx.AsyncClient", return_value=mock_http):
+        dup = client.post(
+            "/api/v1/admin/realtors/invite",
+            headers=api_headers,
+            json={
+                "email": "Annalien@Remax.co.za",
+                "full_name": "Duplicate Test",
+                "send_email": True,
+            },
+        )
+    assert dup.status_code == 409
+    assert "already registered" in dup.json()["detail"].lower()
+    mock_http.post.assert_not_called()
+
+    # After deleting the registered account, inviting again succeeds
+    assert (
+        client.delete(
+            "/api/v1/admin/realtors?email=annalien@remax.co.za",
+            headers=api_headers,
+        ).status_code
+        == 200
+    )
+    ok_inv = client.post(
+        "/api/v1/admin/realtors/invite",
+        headers=api_headers,
+        json={
+            "email": "annalien@remax.co.za",
+            "full_name": "Annalien Reinvited",
+            "send_email": False,
+        },
+    )
+    assert ok_inv.status_code == 200
+
+    # Re-inviting an unregistered email replaces stale pending invite
+    ok_inv2 = client.post(
+        "/api/v1/admin/realtors/invite",
+        headers=api_headers,
+        json={
+            "email": "annalien@remax.co.za",
+            "full_name": "Annalien Reinvited 2",
+            "send_email": False,
+        },
+    )
+    assert ok_inv2.status_code == 200
+    pending = [
+        i
+        for i in client.app.state.realtor_store.list_invites()
+        if i["email"] == "annalien@remax.co.za"
+    ]
+    assert len(pending) == 1
+    assert pending[0]["code"] == ok_inv2.json()["invite_code"]
+
+

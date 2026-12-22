@@ -30,12 +30,15 @@ def _issue_and_optionally_email_invite(
     send_email: bool,
     note: str,
 ) -> None:
-    created = store.create_invite(
-        email=email,
-        full_name=name,
-        agency_name=agency,
-        capacity_tier=tier,
-    )
+    try:
+        created = store.create_invite(
+            email=email,
+            full_name=name,
+            agency_name=agency,
+            capacity_tier=tier,
+        )
+    except ValueError as exc:
+        raise SystemExit(f"Error: {exc}")
     print(f"Invite created for {created['email']}: {created['invite_code']}")
     if send_email:
         try:
@@ -184,13 +187,16 @@ def main() -> None:
             )
             return
 
-        created = store.create_realtor(
-            email=args.email,
-            full_name=args.name,
-            agency_name=args.agency,
-            password=args.password,
-            capacity_tier=args.tier,
-        )
+        try:
+            created = store.create_realtor(
+                email=args.email,
+                full_name=args.name,
+                agency_name=args.agency,
+                password=args.password,
+                capacity_tier=args.tier,
+            )
+        except ValueError as exc:
+            raise SystemExit(f"Error: {exc}")
         print(f"Created realtor account: {created['email']} (id={created['id']})")
     elif args.command == "reset-password":
         ok = store.reset_password(args.email, args.password)

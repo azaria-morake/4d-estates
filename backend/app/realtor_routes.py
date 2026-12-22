@@ -244,12 +244,15 @@ async def admin_create_invite(
     if x_api_key != settings.backend_api_key:
         raise HTTPException(status_code=401, detail="Unauthorized.")
 
-    created = _get_realtor_store(request).create_invite(
-        email=str(payload.email),
-        full_name=payload.full_name,
-        agency_name=payload.agency_name,
-        capacity_tier=payload.capacity_tier,
-    )
+    try:
+        created = _get_realtor_store(request).create_invite(
+            email=str(payload.email),
+            full_name=payload.full_name,
+            agency_name=payload.agency_name,
+            capacity_tier=payload.capacity_tier,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
 
     email_dispatched = False
     email_error: Optional[str] = None
