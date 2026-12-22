@@ -12,6 +12,7 @@ from .about_chat_service import (
     is_rate_limit_error,
 )
 from .buyer_routes import router as buyer_router
+from .buyer_run_manager import BuyerRunManager
 from .buyer_store import BuyerStore
 from .config import Settings
 from .email_service import send_early_access_notification
@@ -87,6 +88,7 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
     application.state.store = store
     application.state.realtor_store = realtor_store
     application.state.buyer_store = buyer_store
+    application.state.buyer_run_manager = BuyerRunManager()
     application.state.limiter = limiter
     application.state.about_limiter = about_limiter
 

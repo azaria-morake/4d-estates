@@ -19,7 +19,7 @@ async function proxyRequest(
   }
 
   const targetPath = path.map((seg) => encodeURIComponent(seg)).join("/");
-  const isStream = targetPath.endsWith("/stream");
+  const isStream = targetPath.endsWith("/stream") || targetPath.endsWith("/retry");
   const search = request.nextUrl.search || "";
   const targetUrl = `${getBackendBaseUrl()}/api/v1/buyer/${targetPath}${search}`;
   const method = request.method.toUpperCase();

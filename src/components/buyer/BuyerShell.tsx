@@ -203,14 +203,20 @@ export function BuyerShell({
           <Link href="/buyer" className="inline-flex items-center text-[#F4F4F5]">
             <LogoLockup className="h-6 w-auto" />
           </Link>
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Open navigation menu"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[#2A2A2E] bg-[#1F1F22] text-[#F4F4F5]"
-          >
-            <Menu className="h-4.5 w-4.5" aria-hidden="true" />
-          </button>
+          <div className="flex items-center gap-2">
+            <div
+              id="buyer-mobile-header-actions"
+              className="flex items-center gap-1.5"
+            />
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation menu"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[#2A2A2E] bg-[#1F1F22] text-[#F4F4F5]"
+            >
+              <Menu className="h-4.5 w-4.5" aria-hidden="true" />
+            </button>
+          </div>
         </header>
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">

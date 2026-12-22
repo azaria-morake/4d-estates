@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { getBackendBaseUrl, getBackendHeaders } from "./realtorServer";
 import type {
   BuyerConversation,
+  BuyerConversationState,
   BuyerMessage,
   BuyerProfile,
   BuyerSettingsPayload,
@@ -77,6 +78,16 @@ export async function getServerBuyerMessages(
       `/api/v1/buyer/conversations/${encodeURIComponent(conversationId)}/messages`,
       token
     )) || []
+  );
+}
+
+export async function getServerBuyerConversationState(
+  token: string,
+  conversationId: string
+): Promise<BuyerConversationState | null> {
+  return fetchBuyerBackend<BuyerConversationState>(
+    `/api/v1/buyer/conversations/${encodeURIComponent(conversationId)}/state`,
+    token
   );
 }
 

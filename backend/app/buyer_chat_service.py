@@ -1000,32 +1000,13 @@ def _stream_buyer_chat_worker(
                 raise last_error
     except Exception:
         logger.exception(
-            "Buyer chat Gemini stream failed (emitted_reply=%s); using fallback",
+            "Buyer chat Gemini stream failed (emitted_reply=%s); reporting retryable failure",
             emitted_reply,
-        )
-        if history:
-            emit(
-                {
-                    "type": "result",
-                    "reply_text": TRANSIENT_ERROR_REPLY,
-                    "cards": [],
-                    "follow_ups": [],
-                    "fallback": True,
-                }
-            )
-            return
-        reply, cards, follow_ups = _fallback_buyer_reply(
-            query=query,
-            live_artifacts=live_artifacts,
-            pinned_artifact_id=pinned_artifact_id,
         )
         emit(
             {
-                "type": "result",
-                "reply_text": reply,
-                "cards": cards,
-                "follow_ups": follow_ups,
-                "fallback": True,
+                "type": "failed",
+                "detail": TRANSIENT_ERROR_REPLY,
             }
         )
     finally:

@@ -105,20 +105,41 @@ def test_end_to_end_discover_shortlist_viewing_and_address_reveal(
         }
     )
     mock_client = MagicMock()
-    turn1_resp = SimpleNamespace(
-        steps=[
-            {"type": "thought", "signature": "sig-t1"},
-            {
-                "type": "function_call",
-                "id": "call_oakdale_1",
-                "name": "search_property_artifacts",
-                "arguments": {"criteria_summary": "Two-bed with south-facing bathroom near a bakery"},
-            },
-        ],
-        output_text="",
-    )
-    turn2_resp = SimpleNamespace(output_text=mock_json)
-    mock_client.interactions.create.side_effect = [turn1_resp, turn2_resp]
+    turn1_events = [
+        SimpleNamespace(
+            event_type="step.start",
+            step=SimpleNamespace(type="thought", summary=None, signature=""),
+        ),
+        SimpleNamespace(
+            event_type="step.delta",
+            delta=SimpleNamespace(type="thought_signature", signature="sig-t1"),
+        ),
+        SimpleNamespace(event_type="step.stop"),
+        SimpleNamespace(
+            event_type="step.start",
+            step=SimpleNamespace(
+                type="function_call",
+                id="call_oakdale_1",
+                name="search_property_artifacts",
+                arguments={"criteria_summary": "Two-bed with south-facing bathroom near a bakery"},
+            ),
+        ),
+        SimpleNamespace(event_type="step.stop"),
+        SimpleNamespace(event_type="interaction.completed"),
+    ]
+    turn2_events = [
+        SimpleNamespace(
+            event_type="step.start",
+            step=SimpleNamespace(type="model_output"),
+        ),
+        SimpleNamespace(
+            event_type="step.delta",
+            delta=SimpleNamespace(type="text", text=mock_json),
+        ),
+        SimpleNamespace(event_type="step.stop"),
+        SimpleNamespace(event_type="interaction.completed"),
+    ]
+    mock_client.interactions.create.side_effect = [iter(turn1_events), iter(turn2_events)]
 
     with patch("app.buyer_chat_service.genai.Client", return_value=mock_client):
         chat_res = client.post(
@@ -558,14 +579,22 @@ def test_buyer_chat_fast_failover_on_primary_model_503(tmp_path: Path) -> None:
     buyer_headers = _login_buyer(client)
     conv = client.post("/api/v1/buyer/conversations", headers=buyer_headers).json()
 
-    fallback_resp = SimpleNamespace(
-        steps=[{"type": "model_output", "content": [{"type": "text", "text": "Hey — glad to help you explore."}]}],
-        output_text="Hey — glad to help you explore.",
-    )
+    fallback_stream = [
+        SimpleNamespace(
+            event_type="step.start",
+            step=SimpleNamespace(type="model_output"),
+        ),
+        SimpleNamespace(
+            event_type="step.delta",
+            delta=SimpleNamespace(type="text", text="Hey — glad to help you explore."),
+        ),
+        SimpleNamespace(event_type="step.stop"),
+        SimpleNamespace(event_type="interaction.completed"),
+    ]
     mock_client = MagicMock()
     mock_client.interactions.create.side_effect = [
         RuntimeError("503 high demand"),
-        fallback_resp,
+        iter(fallback_stream),
     ]
 
     with patch("app.buyer_chat_service.genai.Client", return_value=mock_client):
@@ -597,12 +626,20 @@ def test_mid_conversation_gemini_failure_returns_honest_retry_instead_of_amnesia
     conv = client.post("/api/v1/buyer/conversations", headers=buyer_headers).json()
 
     # Seed Turn 1 so len(history) > 0
-    ok_resp = SimpleNamespace(
-        steps=[{"type": "model_output", "content": [{"type": "text", "text": "Happy to explore Milpark and Auckland Park with you."}]}],
-        output_text="Happy to explore Milpark and Auckland Park with you.",
-    )
+    ok_stream = [
+        SimpleNamespace(
+            event_type="step.start",
+            step=SimpleNamespace(type="model_output"),
+        ),
+        SimpleNamespace(
+            event_type="step.delta",
+            delta=SimpleNamespace(type="text", text="Happy to explore Milpark and Auckland Park with you."),
+        ),
+        SimpleNamespace(event_type="step.stop"),
+        SimpleNamespace(event_type="interaction.completed"),
+    ]
     mock_client = MagicMock()
-    mock_client.interactions.create.return_value = ok_resp
+    mock_client.interactions.create.return_value = iter(ok_stream)
     with patch("app.buyer_chat_service.genai.Client", return_value=mock_client):
         r1 = client.post(
             f"/api/v1/buyer/conversations/{conv['id']}/messages",
@@ -611,35 +648,244 @@ def test_mid_conversation_gemini_failure_returns_honest_retry_instead_of_amnesia
         )
     assert r1.status_code == 200
 
-    # Non-streaming failure on Turn 2
+    # Failure on Turn 2 (streaming): user message stays persisted, NO fake assistant message
     fail_client = MagicMock()
     fail_client.interactions.create.side_effect = RuntimeError("timeout")
     with patch("app.buyer_chat_service.genai.Client", return_value=fail_client):
         r2 = client.post(
-            f"/api/v1/buyer/conversations/{conv['id']}/messages",
-            headers=buyer_headers,
-            json={"content": "yes please"},
-        )
-    assert r2.status_code == 200
-    assert r2.json()["fallback"] is True
-    assert r2.json()["assistant_message"]["content"] == TRANSIENT_ERROR_REPLY
-    assert r2.json()["assistant_message"]["matched_cards"] == []
-
-    # Streaming failure on Turn 3
-    with patch("app.buyer_chat_service.genai.Client", return_value=fail_client):
-        r3 = client.post(
             f"/api/v1/buyer/conversations/{conv['id']}/messages/stream",
             headers=buyer_headers,
             json={"content": "yes please"},
         )
-    assert r3.status_code == 200
+    assert r2.status_code == 200
     events = [
         json.loads(line[5:].strip())
-        for line in r3.text.splitlines()
+        for line in r2.text.splitlines()
         if line.startswith("data:")
     ]
-    done_evt = events[-1]
-    assert done_evt["type"] == "done"
-    assert done_evt["fallback"] is True
-    assert done_evt["assistant_message"]["content"] == TRANSIENT_ERROR_REPLY
-    assert done_evt["assistant_message"]["matched_cards"] == []
+    assert events[-1]["type"] == "error"
+    assert events[-1]["retryable"] is True
+    assert events[-1]["detail"] == TRANSIENT_ERROR_REPLY
+    hanging_user_id = events[-1]["user_message_id"]
+
+    # State endpoint shows unanswered message, failed run, can_send=False
+    state = client.get(
+        f"/api/v1/buyer/conversations/{conv['id']}/state",
+        headers=buyer_headers,
+    ).json()
+    assert state["can_send"] is False
+    assert state["pending_retry_message_id"] == hanging_user_id
+    assert state["active_run"]["status"] == "failed"
+    assert len(state["messages"]) == 3  # user1, assistant1, hanging user2
+
+    # Attempting to send another message while pending retry is blocked with 409
+    blocked = client.post(
+        f"/api/v1/buyer/conversations/{conv['id']}/messages/stream",
+        headers=buyer_headers,
+        json={"content": "Are you still there?"},
+    )
+    assert blocked.status_code == 409
+
+    # Retry reuses the exact hanging user message (no duplicate!) and succeeds
+    retry_events = [
+        SimpleNamespace(
+            event_type="step.start",
+            step=SimpleNamespace(type="model_output"),
+        ),
+        SimpleNamespace(
+            event_type="step.delta",
+            delta=SimpleNamespace(type="text", text="Nothing in Milpark right now, though I'll keep it honest."),
+        ),
+        SimpleNamespace(event_type="step.stop"),
+        SimpleNamespace(event_type="interaction.completed"),
+    ]
+    ok_stream_client = MagicMock()
+    ok_stream_client.interactions.create.return_value = iter(retry_events)
+    with patch("app.buyer_chat_service.genai.Client", return_value=ok_stream_client):
+        r_retry = client.post(
+            f"/api/v1/buyer/conversations/{conv['id']}/retry",
+            headers=buyer_headers,
+        )
+    assert r_retry.status_code == 200
+    r_events = [
+        json.loads(line[5:].strip())
+        for line in r_retry.text.splitlines()
+        if line.startswith("data:")
+    ]
+    assert r_events[-1]["type"] == "done"
+    assert r_events[-1]["user_message"]["id"] == hanging_user_id
+
+    state_after = client.get(
+        f"/api/v1/buyer/conversations/{conv['id']}/state",
+        headers=buyer_headers,
+    ).json()
+    assert state_after["can_send"] is True
+    assert state_after["pending_retry_message_id"] is None
+    assert len(state_after["messages"]) == 4
+
+
+def test_background_run_survives_client_disconnect_and_allows_reattach_and_blocks_concurrent_send(
+    tmp_path: Path,
+) -> None:
+    import asyncio
+    import threading
+    import httpx
+
+    app = create_app(
+        Settings(
+            sqlite_path=str(tmp_path / "test_buyer.db"),
+            media_dir=str(tmp_path / "media"),
+            session_secret="test-session-secret-key",
+            backend_api_key="admin-key-123",
+            gemini_api_key="test-gemini-key",
+            email_provider="resend",
+            resend_api_key="re_test_key",
+            recipient_email="earlyaccess@4destates.co.za",
+            frontend_url="https://4destates.co.za",
+            seed_demo_realtor=True,
+            demo_realtor_email="annalien@remax.co.za",
+            demo_realtor_password="demo-password-123",
+            seed_demo_buyer=True,
+            demo_buyer_email="buyer@4destates.co.za",
+            demo_buyer_password="buyer-password-123",
+        )
+    )
+
+    first_chunk_sent = threading.Event()
+    release_stream = threading.Event()
+
+    def gated_stream():
+        yield SimpleNamespace(
+            event_type="step.start",
+            step=SimpleNamespace(type="thought", summary=None, signature=""),
+        )
+        yield SimpleNamespace(
+            event_type="step.delta",
+            delta=SimpleNamespace(
+                type="thought_summary",
+                content=SimpleNamespace(type="text", text="Reviewing context..."),
+            ),
+        )
+        yield SimpleNamespace(event_type="step.stop")
+        yield SimpleNamespace(
+            event_type="step.start",
+            step=SimpleNamespace(type="model_output"),
+        )
+        yield SimpleNamespace(
+            event_type="step.delta",
+            delta=SimpleNamespace(type="text", text="First half. "),
+        )
+        first_chunk_sent.set()
+        release_stream.wait(timeout=5.0)
+        yield SimpleNamespace(
+            event_type="step.delta",
+            delta=SimpleNamespace(type="text", text="Second half."),
+        )
+        yield SimpleNamespace(event_type="step.stop")
+        yield SimpleNamespace(event_type="interaction.completed")
+
+    mock_client = MagicMock()
+    mock_client.interactions.create.return_value = gated_stream()
+
+    async def scenario() -> None:
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
+            login = await ac.post(
+                "/api/v1/buyer/auth/login",
+                headers={"X-API-Key": "admin-key-123"},
+                json={"email": "buyer@4destates.co.za", "password": "buyer-password-123"},
+            )
+            assert login.status_code == 200
+            buyer_headers = {
+                "X-API-Key": "admin-key-123",
+                "Authorization": f"Bearer {login.json()['token']}",
+            }
+            conv = (await ac.post("/api/v1/buyer/conversations", headers=buyer_headers)).json()
+
+            # Directly start the detached background run just like POST /messages/stream does
+            store = app.state.buyer_store
+            run_manager = app.state.buyer_run_manager
+            buyer = store.get_buyer_by_email("buyer@4destates.co.za")
+            buyer_profile = store.get_buyer_by_id(str(buyer["id"]))
+            assert buyer_profile is not None
+
+            initial_sub: asyncio.Queue = asyncio.Queue()
+            with patch("app.buyer_chat_service.genai.Client", return_value=mock_client):
+                await run_manager.start_new_message_run(
+                    settings=app.state.settings,
+                    store=store,
+                    buyer=buyer_profile,
+                    conversation_id=conv["id"],
+                    content="Tell me about quiet Johannesburg suburbs",
+                    initial_subscriber=initial_sub,
+                )
+
+                # Wait until the original subscriber sees "First half."
+                seen_first = False
+                for _ in range(10):
+                    evt = await asyncio.wait_for(initial_sub.get(), timeout=5.0)
+                    if evt and evt.get("type") == "reply_delta" and "First half." in evt.get("text", ""):
+                        seen_first = True
+                        break
+                assert seen_first, "Original subscriber never saw first chunk"
+
+                # Simulate original tab disconnecting (unsubscribe without cancelling background task!)
+                active = run_manager._active_runs[conv["id"]]
+                active.subscribers.discard(initial_sub)
+
+                # While still running, /state must report live partial_reply & can_send=False
+                state_mid = (
+                    await ac.get(
+                        f"/api/v1/buyer/conversations/{conv['id']}/state",
+                        headers=buyer_headers,
+                    )
+                ).json()
+                assert state_mid["can_send"] is False
+                assert state_mid["active_run"]["status"] == "running"
+                assert "First half." in state_mid["active_run"]["partial_reply"]
+
+                # Concurrent send must be rejected with 409 Conflict
+                concurrent = await ac.post(
+                    f"/api/v1/buyer/conversations/{conv['id']}/messages/stream",
+                    headers=buyer_headers,
+                    json={"content": "Second message while busy"},
+                )
+                assert concurrent.status_code == 409
+
+                # Re-attach via iter_events (same handler as GET /stream) and release rest of stream
+                reattached_events: list[dict] = []
+
+                async def consume_reattach() -> None:
+                    async for evt in run_manager.iter_events(
+                        conversation_id=conv["id"],
+                        buyer_id=buyer_profile["id"],
+                        store=store,
+                        include_snapshot=True,
+                    ):
+                        reattached_events.append(evt)
+
+                re_task = asyncio.create_task(consume_reattach())
+                await asyncio.sleep(0.05)
+                release_stream.set()
+                await asyncio.wait_for(re_task, timeout=5.0)
+
+            types = [e["type"] for e in reattached_events]
+            assert "snapshot" in types
+            assert "done" in types
+            snap = next(e for e in reattached_events if e["type"] == "snapshot")
+            assert "First half." in snap["reply"]
+            done_evt = next(e for e in reattached_events if e["type"] == "done")
+            assert done_evt["assistant_message"]["content"] == "First half. Second half."
+
+            # Confirm final state in SQLite is completed & unlocked
+            state_end = (
+                await ac.get(
+                    f"/api/v1/buyer/conversations/{conv['id']}/state",
+                    headers=buyer_headers,
+                )
+            ).json()
+            assert state_end["can_send"] is True
+            assert state_end["pending_retry_message_id"] is None
+            assert len(state_end["messages"]) == 2
+
+    asyncio.run(scenario())

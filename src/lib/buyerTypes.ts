@@ -63,6 +63,29 @@ export interface BuyerMessage {
   created_at: string;
 }
 
+export interface BuyerChatRun {
+  id: string;
+  conversation_id: string;
+  user_message_id: string;
+  assistant_message_id: string | null;
+  pinned_artifact_id: string | null;
+  status: "running" | "completed" | "failed";
+  phase: string;
+  thought_text: string;
+  partial_reply: string;
+  error_message: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BuyerConversationState {
+  conversation: BuyerConversation;
+  messages: BuyerMessage[];
+  active_run: BuyerChatRun | null;
+  can_send: boolean;
+  pending_retry_message_id: string | null;
+}
+
 export interface SavedArtifact {
   id: string;
   buyer_id: string;

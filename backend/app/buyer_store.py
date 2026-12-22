@@ -130,7 +130,38 @@ class BuyerStore:
                     follow_ups_json TEXT NOT NULL DEFAULT '[]',
                     created_at TEXT NOT NULL
                 );
+
+                CREATE TABLE IF NOT EXISTS buyer_chat_runs (
+                    id TEXT PRIMARY KEY,
+                    conversation_id TEXT NOT NULL REFERENCES buyer_conversations(id) ON DELETE CASCADE,
+                    buyer_id TEXT NOT NULL REFERENCES buyers(id) ON DELETE CASCADE,
+                    user_message_id TEXT NOT NULL REFERENCES buyer_messages(id) ON DELETE CASCADE,
+                    assistant_message_id TEXT REFERENCES buyer_messages(id) ON DELETE SET NULL,
+                    pinned_artifact_id TEXT,
+                    status TEXT NOT NULL CHECK (status IN ('running', 'completed', 'failed')),
+                    phase TEXT NOT NULL DEFAULT 'connecting',
+                    thought_text TEXT NOT NULL DEFAULT '',
+                    partial_reply TEXT NOT NULL DEFAULT '',
+                    error_message TEXT,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_buyer_chat_runs_conv
+                    ON buyer_chat_runs(conversation_id, created_at DESC);
                 """
+            )
+            # Recover any runs left in-flight by a prior server restart
+            conn.execute(
+                """
+                UPDATE buyer_chat_runs
+                SET status = 'failed',
+                    phase = 'failed',
+                    error_message = 'Connection interrupted while Thenjiwe was responding. Please retry.',
+                    updated_at = ?
+                WHERE status = 'running'
+                """,
+                (_now_iso(),),
             )
             # Safe additive migration for introductions.buyer_id
             cols = {
@@ -707,6 +738,179 @@ class BuyerStore:
             )
             conn.commit()
             return int(cur.rowcount)
+
+    # ---------- Durable Chat Runs & Conversation State ----------
+
+    def _format_chat_run(self, r: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "id": str(r["id"]),
+            "conversation_id": str(r["conversation_id"]),
+            "user_message_id": str(r["user_message_id"]),
+            "assistant_message_id": str(r["assistant_message_id"])
+            if r["assistant_message_id"] is not None
+            else None,
+            "pinned_artifact_id": str(r["pinned_artifact_id"])
+            if r["pinned_artifact_id"] is not None
+            else None,
+            "status": str(r["status"]),
+            "phase": str(r["phase"]),
+            "thought_text": str(r["thought_text"] or ""),
+            "partial_reply": str(r["partial_reply"] or ""),
+            "error_message": str(r["error_message"])
+            if r["error_message"] is not None
+            else None,
+            "created_at": str(r["created_at"]),
+            "updated_at": str(r["updated_at"]),
+        }
+
+    def create_chat_run(
+        self,
+        *,
+        conversation_id: str,
+        buyer_id: str,
+        user_message_id: str,
+        pinned_artifact_id: Optional[str] = None,
+    ) -> dict[str, Any]:
+        run_id = str(uuid.uuid4())
+        now = _now_iso()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO buyer_chat_runs (
+                    id, conversation_id, buyer_id, user_message_id,
+                    assistant_message_id, pinned_artifact_id,
+                    status, phase, thought_text, partial_reply,
+                    error_message, created_at, updated_at
+                )
+                VALUES (?, ?, ?, ?, NULL, ?, 'running', 'connecting', '', '', NULL, ?, ?)
+                """,
+                (
+                    run_id,
+                    conversation_id,
+                    buyer_id,
+                    user_message_id,
+                    pinned_artifact_id,
+                    now,
+                    now,
+                ),
+            )
+            conn.commit()
+            row = conn.execute(
+                "SELECT * FROM buyer_chat_runs WHERE id = ?", (run_id,)
+            ).fetchone()
+            return self._format_chat_run(row)
+
+    def update_chat_run(
+        self,
+        run_id: str,
+        *,
+        status: Optional[str] = None,
+        phase: Optional[str] = None,
+        thought_text: Optional[str] = None,
+        partial_reply: Optional[str] = None,
+        assistant_message_id: Optional[str] = None,
+        error_message: Optional[str] = None,
+    ) -> Optional[dict[str, Any]]:
+        updates: list[str] = ["updated_at = ?"]
+        values: list[Any] = [_now_iso()]
+
+        if status is not None:
+            updates.append("status = ?")
+            values.append(status)
+        if phase is not None:
+            updates.append("phase = ?")
+            values.append(phase)
+        if thought_text is not None:
+            updates.append("thought_text = ?")
+            values.append(thought_text)
+        if partial_reply is not None:
+            updates.append("partial_reply = ?")
+            values.append(partial_reply)
+        if assistant_message_id is not None:
+            updates.append("assistant_message_id = ?")
+            values.append(assistant_message_id)
+        if error_message is not None or status == "completed":
+            updates.append("error_message = ?")
+            values.append(error_message)
+
+        values.append(run_id)
+        with self._connect() as conn:
+            conn.execute(
+                f"UPDATE buyer_chat_runs SET {', '.join(updates)} WHERE id = ?",
+                tuple(values),
+            )
+            conn.commit()
+            row = conn.execute(
+                "SELECT * FROM buyer_chat_runs WHERE id = ?", (run_id,)
+            ).fetchone()
+            return self._format_chat_run(row) if row else None
+
+    def get_latest_chat_run(self, conversation_id: str) -> Optional[dict[str, Any]]:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT * FROM buyer_chat_runs
+                WHERE conversation_id = ?
+                ORDER BY created_at DESC, rowid DESC
+                LIMIT 1
+                """,
+                (conversation_id,),
+            ).fetchone()
+            return self._format_chat_run(row) if row else None
+
+    def get_message_by_id(self, message_id: str) -> Optional[dict[str, Any]]:
+        with self._connect() as conn:
+            r = conn.execute(
+                "SELECT * FROM buyer_messages WHERE id = ?", (message_id,)
+            ).fetchone()
+            if not r:
+                return None
+            return {
+                "id": str(r["id"]),
+                "conversation_id": str(r["conversation_id"]),
+                "role": str(r["role"]),
+                "content": str(r["content"]),
+                "matched_cards": _parse_json_list(r["matched_cards_json"]),
+                "follow_ups": [str(x) for x in _parse_json_list(r["follow_ups_json"])],
+                "created_at": str(r["created_at"]),
+            }
+
+    def get_conversation_state(
+        self, buyer_id: str, conversation_id: str
+    ) -> Optional[dict[str, Any]]:
+        conv = self.get_conversation(buyer_id, conversation_id)
+        if not conv:
+            return None
+        msgs = self.list_messages(buyer_id, conversation_id) or []
+        latest_run = self.get_latest_chat_run(conversation_id)
+        last_msg = msgs[-1] if msgs else None
+        has_unanswered_user = last_msg is not None and last_msg["role"] == "user"
+        is_running = latest_run is not None and latest_run["status"] == "running"
+
+        active_run: Optional[dict[str, Any]] = None
+        if is_running:
+            active_run = latest_run
+        elif (
+            latest_run is not None
+            and latest_run["status"] == "failed"
+            and has_unanswered_user
+        ):
+            active_run = latest_run
+
+        pending_retry_message_id: Optional[str] = (
+            last_msg["id"]
+            if has_unanswered_user and not is_running and last_msg is not None
+            else None
+        )
+        can_send = not is_running and not has_unanswered_user
+
+        return {
+            "conversation": conv,
+            "messages": msgs,
+            "active_run": active_run,
+            "can_send": can_send,
+            "pending_retry_message_id": pending_retry_message_id,
+        }
 
     # ---------- Shortlist (Saved Artifacts) ----------
 

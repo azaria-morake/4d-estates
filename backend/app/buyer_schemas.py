@@ -114,6 +114,29 @@ class ChatSendResponse(BaseModel):
     fallback: bool = False
 
 
+class ChatRunOut(BaseModel):
+    id: str
+    conversation_id: str
+    user_message_id: str
+    assistant_message_id: Optional[str] = None
+    pinned_artifact_id: Optional[str] = None
+    status: Literal["running", "completed", "failed"]
+    phase: str
+    thought_text: str = ""
+    partial_reply: str = ""
+    error_message: Optional[str] = None
+    created_at: str
+    updated_at: str
+
+
+class ConversationStateOut(BaseModel):
+    conversation: ConversationOut
+    messages: list[MessageOut]
+    active_run: Optional[ChatRunOut] = None
+    can_send: bool = True
+    pending_retry_message_id: Optional[str] = None
+
+
 class SavedArtifactCreateRequest(BaseModel):
     artifact_id: str
     match_reason: str = Field(min_length=2, max_length=400)

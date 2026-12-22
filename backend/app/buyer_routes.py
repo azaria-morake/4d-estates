@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 from typing import Any, AsyncIterator, Optional
@@ -5,7 +6,7 @@ from typing import Any, AsyncIterator, Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
-from .buyer_chat_service import generate_buyer_chat_reply, stream_buyer_chat_reply
+from .buyer_run_manager import BuyerRunManager
 from .buyer_schemas import (
     AdminBuyerInviteRequest,
     AdminBuyerInviteResponse,
@@ -20,6 +21,7 @@ from .buyer_schemas import (
     ChatSendRequest,
     ChatSendResponse,
     ConversationOut,
+    ConversationStateOut,
     MessageOut,
     SavedArtifactCreateRequest,
     SavedArtifactOut,
@@ -46,6 +48,10 @@ def _get_settings(request: Request) -> Settings:
 
 def _get_buyer_store(request: Request) -> BuyerStore:
     return request.app.state.buyer_store
+
+
+def _get_run_manager(request: Request) -> BuyerRunManager:
+    return request.app.state.buyer_run_manager
 
 
 def _require_backend_api_key(
@@ -279,6 +285,61 @@ def list_messages(
     return [MessageOut(**m) for m in msgs]
 
 
+def _sse_payload(event: dict[str, Any]) -> str:
+    return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+
+
+@router.get(
+    "/api/v1/buyer/conversations/{conversation_id}/state",
+    response_model=ConversationStateOut,
+)
+def get_conversation_state(
+    conversation_id: str,
+    request: Request,
+    buyer: dict[str, object] = Depends(_get_current_buyer),
+) -> ConversationStateOut:
+    state = _get_buyer_store(request).get_conversation_state(
+        str(buyer["id"]), conversation_id
+    )
+    if state is None:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+    state = _get_run_manager(request).overlay_state(conversation_id, state)
+    return ConversationStateOut(**state)
+
+
+@router.get("/api/v1/buyer/conversations/{conversation_id}/stream")
+async def attach_conversation_stream(
+    conversation_id: str,
+    request: Request,
+    buyer: dict[str, object] = Depends(_get_current_buyer),
+) -> StreamingResponse:
+    store = _get_buyer_store(request)
+    run_manager = _get_run_manager(request)
+    buyer_id = str(buyer["id"])
+
+    if store.get_conversation(buyer_id, conversation_id) is None:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+
+    async def event_generator() -> AsyncIterator[str]:
+        async for evt in run_manager.iter_events(
+            conversation_id=conversation_id,
+            buyer_id=buyer_id,
+            store=store,
+            include_snapshot=True,
+        ):
+            yield _sse_payload(evt)
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
 @router.post(
     "/api/v1/buyer/conversations/{conversation_id}/messages",
     response_model=ChatSendResponse,
@@ -291,41 +352,36 @@ async def send_chat_message(
 ) -> ChatSendResponse:
     settings = _get_settings(request)
     store = _get_buyer_store(request)
-    buyer_id = str(buyer["id"])
+    run_manager = _get_run_manager(request)
 
-    history = store.list_messages(buyer_id, conversation_id)
-    if history is None:
-        raise HTTPException(status_code=404, detail="Conversation not found.")
+    try:
+        _, _, active = await run_manager.start_new_message_run(
+            settings=settings,
+            store=store,
+            buyer=buyer,
+            conversation_id=conversation_id,
+            content=payload.content.strip(),
+            pinned_artifact_id=payload.pinned_artifact_id,
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail="Wait for Thenjiwe to finish or retry your pending message before sending another.",
+        ) from exc
 
-    user_msg = store.add_message(
-        conversation_id=conversation_id,
-        role="user",
-        content=payload.content.strip(),
-        update_title_if_new=payload.content.strip()[:48],
-    )
-
-    live_artifacts = store.list_live_artifacts_with_assets()
-    reply_text, cards, follow_ups, fallback = await generate_buyer_chat_reply(
-        settings=settings,
-        buyer=buyer,
-        history=history,
-        query=payload.content.strip(),
-        live_artifacts=live_artifacts,
-        pinned_artifact_id=payload.pinned_artifact_id,
-    )
-
-    assistant_msg = store.add_message(
-        conversation_id=conversation_id,
-        role="assistant",
-        content=reply_text,
-        matched_cards=cards,
-        follow_ups=follow_ups,
-    )
-    return ChatSendResponse(
-        ok=True,
-        user_message=MessageOut(**user_msg),
-        assistant_message=MessageOut(**assistant_msg),
-        fallback=fallback,
+    outcome = await run_manager.wait_for_run(active)
+    if outcome.get("type") == "done":
+        return ChatSendResponse(
+            ok=True,
+            user_message=MessageOut(**outcome["user_message"]),
+            assistant_message=MessageOut(**outcome["assistant_message"]),
+            fallback=bool(outcome.get("fallback", False)),
+        )
+    raise HTTPException(
+        status_code=503,
+        detail=str(outcome.get("detail") or "Thenjiwe could not respond. Please retry."),
     )
 
 
@@ -338,66 +394,91 @@ async def stream_chat_message(
 ) -> StreamingResponse:
     settings = _get_settings(request)
     store = _get_buyer_store(request)
+    run_manager = _get_run_manager(request)
     buyer_id = str(buyer["id"])
 
-    history = store.list_messages(buyer_id, conversation_id)
-    if history is None:
-        raise HTTPException(status_code=404, detail="Conversation not found.")
-
-    cleaned_content = payload.content.strip()
-    user_msg = store.add_message(
-        conversation_id=conversation_id,
-        role="user",
-        content=cleaned_content,
-        update_title_if_new=cleaned_content[:48],
-    )
-    live_artifacts = store.list_live_artifacts_with_assets()
-
-    def _sse(event: dict[str, Any]) -> str:
-        return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+    subscriber: asyncio.Queue[Optional[dict[str, Any]]] = asyncio.Queue()
+    try:
+        user_msg, _, active = await run_manager.start_new_message_run(
+            settings=settings,
+            store=store,
+            buyer=buyer,
+            conversation_id=conversation_id,
+            content=payload.content.strip(),
+            pinned_artifact_id=payload.pinned_artifact_id,
+            initial_subscriber=subscriber,
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail="Wait for Thenjiwe to finish or retry your pending message before sending another.",
+        ) from exc
 
     async def event_generator() -> AsyncIterator[str]:
-        yield _sse(
+        yield _sse_payload(
             {
                 "type": "user_message",
                 "message": MessageOut(**user_msg).model_dump(),
             }
         )
-        try:
-            async for evt in stream_buyer_chat_reply(
-                settings=settings,
-                buyer=buyer,
-                history=history,
-                query=cleaned_content,
-                live_artifacts=live_artifacts,
-                pinned_artifact_id=payload.pinned_artifact_id,
-            ):
-                if evt.get("type") == "result":
-                    assistant_msg = store.add_message(
-                        conversation_id=conversation_id,
-                        role="assistant",
-                        content=str(evt.get("reply_text", "")).strip(),
-                        matched_cards=list(evt.get("cards") or []),
-                        follow_ups=list(evt.get("follow_ups") or []),
-                    )
-                    yield _sse(
-                        {
-                            "type": "done",
-                            "user_message": MessageOut(**user_msg).model_dump(),
-                            "assistant_message": MessageOut(**assistant_msg).model_dump(),
-                            "fallback": bool(evt.get("fallback", False)),
-                        }
-                    )
-                else:
-                    yield _sse(evt)
-        except Exception:
-            logger.exception("Error while streaming buyer chat message")
-            yield _sse(
-                {
-                    "type": "error",
-                    "detail": "Thenjiwe encountered an error while responding. Please try again.",
-                }
-            )
+        async for evt in run_manager.iter_subscriber_queue(active, subscriber):
+            yield _sse_payload(evt)
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@router.post("/api/v1/buyer/conversations/{conversation_id}/retry")
+async def retry_conversation_message(
+    conversation_id: str,
+    request: Request,
+    buyer: dict[str, object] = Depends(_get_current_buyer),
+) -> StreamingResponse:
+    settings = _get_settings(request)
+    store = _get_buyer_store(request)
+    run_manager = _get_run_manager(request)
+    buyer_id = str(buyer["id"])
+
+    subscriber: asyncio.Queue[Optional[dict[str, Any]]] = asyncio.Queue()
+    try:
+        user_msg, _, active = await run_manager.start_retry_run(
+            settings=settings,
+            store=store,
+            buyer=buyer,
+            conversation_id=conversation_id,
+            initial_subscriber=subscriber,
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail="Thenjiwe is already working on this message.",
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail="There is no pending message to retry.",
+        ) from exc
+
+    async def event_generator() -> AsyncIterator[str]:
+        yield _sse_payload(
+            {
+                "type": "user_message",
+                "message": MessageOut(**user_msg).model_dump(),
+            }
+        )
+        async for evt in run_manager.iter_subscriber_queue(active, subscriber):
+            yield _sse_payload(evt)
 
     return StreamingResponse(
         event_generator(),

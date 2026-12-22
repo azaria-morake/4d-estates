@@ -1,8 +1,8 @@
 import React from "react";
 import { redirect } from "next/navigation";
 import {
+  getServerBuyerConversationState,
   getServerBuyerConversations,
-  getServerBuyerMessages,
   getServerBuyerSession,
   getServerBuyerShortlist,
 } from "@/lib/buyerServer";
@@ -28,16 +28,19 @@ export default async function BuyerDiscoverPage({
   ]);
 
   const initialConvId = conversations[0]?.id || null;
-  const initialMessages = initialConvId
-    ? await getServerBuyerMessages(session.token, initialConvId)
-    : [];
+  const initialState = initialConvId
+    ? await getServerBuyerConversationState(session.token, initialConvId)
+    : null;
 
   return (
     <BuyerDiscoverClient
       buyer={session.buyer}
       initialConversations={conversations}
       initialConversationId={initialConvId}
-      initialMessages={initialMessages}
+      initialMessages={initialState?.messages || []}
+      initialActiveRun={initialState?.active_run || null}
+      initialCanSend={initialState?.can_send ?? true}
+      initialPendingRetryMessageId={initialState?.pending_retry_message_id || null}
       initialSavedIds={shortlist.map((s) => s.artifact_id)}
       pinnedArtifactId={pinnedArtifactId}
     />
