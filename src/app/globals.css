@@ -64,6 +64,72 @@ body {
   animation-play-state: paused;
 }
 
+@keyframes thenjiwe-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.thenjiwe-shimmer-text {
+  background-image: linear-gradient(
+    90deg,
+    #71717A 0%,
+    #F4F4F5 50%,
+    #71717A 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: thenjiwe-shimmer 2.1s linear infinite;
+}
+
+.thenjiwe-shimmer-on-accent {
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    #FFFFFF 50%,
+    rgba(255, 255, 255, 0.72) 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: thenjiwe-shimmer 2.1s linear infinite;
+}
+
+@keyframes thenjiwe-bar-wave {
+  0%, 100% {
+    transform: scaleY(0.32);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.thenjiwe-bar {
+  transform-origin: center;
+  animation: thenjiwe-bar-wave 1.05s ease-in-out infinite;
+}
+
+@keyframes thenjiwe-caret-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.thenjiwe-caret {
+  animation: thenjiwe-caret-blink 0.9s steps(1, end) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -74,6 +140,23 @@ body {
   }
 
   .featured-marquee-track {
+    animation: none;
+  }
+
+  .thenjiwe-shimmer-text {
+    background-image: none;
+    color: #D4D4D8;
+    animation: none;
+  }
+
+  .thenjiwe-shimmer-on-accent {
+    background-image: none;
+    color: #FFFFFF;
+    animation: none;
+  }
+
+  .thenjiwe-bar,
+  .thenjiwe-caret {
     animation: none;
   }
 }

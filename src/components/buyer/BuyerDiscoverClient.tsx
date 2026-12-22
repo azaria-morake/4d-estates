@@ -27,6 +27,29 @@ const STARTER_PROMPTS = [
   "Sunlit courtyard townhouse ideal for working from home.",
 ];
 
+const BAR_DELAYS = ["0ms", "140ms", "280ms", "420ms"];
+
+function ThenjiweBars({
+  colorClass = "bg-[#C86D51]",
+}: {
+  colorClass?: string;
+}) {
+  return (
+    <span
+      className="inline-flex h-3.5 items-center gap-[2.5px]"
+      aria-hidden="true"
+    >
+      {BAR_DELAYS.map((delay) => (
+        <span
+          key={delay}
+          className={`thenjiwe-bar block h-3.5 w-[2px] rounded-[1px] ${colorClass}`}
+          style={{ animationDelay: delay }}
+        />
+      ))}
+    </span>
+  );
+}
+
 export function BuyerDiscoverClient({
   buyer,
   initialConversations,
@@ -616,16 +639,19 @@ export function BuyerDiscoverClient({
               <ThenjiweAvatar size="md" className="mt-0.5" />
               <div className="min-w-0 flex-1 space-y-2.5">
                 {streamPhase === "thinking" && (
-                  <div className="max-w-2xl rounded-[12px] border border-[#26262A] bg-[#121214] px-3.5 py-2.5 text-[12.5px] text-[#A1A1AA]">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#A1A1AA]">
-                        Thinking...
+                  <div className="max-w-2xl rounded-[12px] border border-[#2A2A2E] bg-[#161618] px-3.5 py-2.5 text-[12.5px] text-[#A1A1AA]">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="inline-flex items-center gap-2.5">
+                        <ThenjiweBars colorClass="bg-[#C86D51]" />
+                        <span className="thenjiwe-shimmer-text font-mono text-[11.5px] font-semibold uppercase tracking-[0.08em]">
+                          Thinking
+                        </span>
                       </span>
                       {streamThought && (
                         <button
                           type="button"
                           onClick={() => setShowThoughtDetails((p) => !p)}
-                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#71717A] hover:text-[#D4D4D8]"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
                         >
                           <span>{showThoughtDetails ? "Hide" : "Show"}</span>
                           <ChevronDown
@@ -638,7 +664,7 @@ export function BuyerDiscoverClient({
                       )}
                     </div>
                     {streamThought && showThoughtDetails && (
-                      <p className="mt-2 whitespace-pre-wrap text-[12px] leading-relaxed text-[#A1A1AA]">
+                      <p className="mt-2 whitespace-pre-wrap text-[12px] leading-relaxed text-[#D4D4D8]">
                         {streamThought}
                       </p>
                     )}
@@ -646,8 +672,11 @@ export function BuyerDiscoverClient({
                 )}
 
                 {streamPhase === "searching" && (
-                  <div className="inline-flex items-center rounded-[10px] border border-[#C86D51] bg-[#C86D51] px-3.5 py-2 font-mono text-[11.5px] font-semibold text-white">
-                    Reviewing live Property Artifacts...
+                  <div className="inline-flex items-center gap-2.5 rounded-[10px] border border-[#C86D51] bg-[#C86D51] px-3.5 py-2 font-mono text-[11.5px] font-semibold text-white">
+                    <ThenjiweBars colorClass="bg-white" />
+                    <span className="thenjiwe-shimmer-on-accent">
+                      Reviewing live Property Artifacts
+                    </span>
                   </div>
                 )}
 
@@ -655,13 +684,21 @@ export function BuyerDiscoverClient({
                   <div className="max-w-3xl rounded-2xl rounded-tl-sm border border-[#2A2A2E] bg-[#161618] p-4 sm:p-5">
                     <p className="whitespace-pre-line text-[14px] leading-relaxed text-[#E4E4E7]">
                       {streamReply}
+                      <span
+                        className="thenjiwe-caret ml-0.5 inline-block h-[14px] w-[2px] bg-[#C86D51] align-middle"
+                        aria-hidden="true"
+                      />
                     </p>
                   </div>
                 ) : (
                   streamPhase !== "thinking" &&
                   streamPhase !== "searching" && (
-                    <div className="inline-flex items-center rounded-full border border-[#26262A] bg-[#161618] px-3.5 py-2 font-mono text-[12px] text-[#A1A1AA]">
-                      ...
+                    <div
+                      className="inline-flex items-center rounded-[10px] border border-[#2A2A2E] bg-[#161618] px-3.5 py-2.5"
+                      role="status"
+                      aria-label="Thenjiwe is preparing a response"
+                    >
+                      <ThenjiweBars colorClass="bg-[#C86D51]" />
                     </div>
                   )
                 )}
