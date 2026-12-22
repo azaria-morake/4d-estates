@@ -398,10 +398,14 @@ export function ArtifactsPortfolioClient({
               Artifact Studio.
             </p>
 
-            <form onSubmit={handleCreate} className="mt-5 space-y-3.5">
+            <form onSubmit={handleCreate} className="mt-4 space-y-3.5">
+              <p className="text-[11.5px] text-muted">
+                <span className="text-terracotta" aria-hidden="true">*</span> Required field
+              </p>
               <div>
                 <label className="mb-1 block text-[12.5px] font-semibold text-ink">
                   Artifact Title
+                  <span className="text-terracotta" aria-hidden="true"> *</span>
                 </label>
                 <input
                   required
@@ -416,6 +420,7 @@ export function ArtifactsPortfolioClient({
                 <div>
                   <label className="mb-1 block text-[12.5px] font-semibold text-ink">
                     Suburb &amp; City
+                    <span className="text-terracotta" aria-hidden="true"> *</span>
                   </label>
                   <input
                     required
@@ -428,6 +433,7 @@ export function ArtifactsPortfolioClient({
                 <div>
                   <label className="mb-1 block text-[12.5px] font-semibold text-ink">
                     Price (ZAR)
+                    <span className="text-terracotta" aria-hidden="true"> *</span>
                   </label>
                   <input
                     required
@@ -443,7 +449,7 @@ export function ArtifactsPortfolioClient({
                 <label className="mb-1 block text-[12.5px] font-semibold text-ink">
                   Internal Street Address{" "}
                   <span className="font-normal text-muted">
-                    (kept private until viewing confirmed)
+                    (optional — kept private until viewing confirmed)
                   </span>
                 </label>
                 <input

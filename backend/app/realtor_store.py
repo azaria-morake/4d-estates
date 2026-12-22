@@ -337,7 +337,62 @@ class RealtorStore:
             ).fetchone()
             return _format_realtor(row) if row else None
 
+    def delete_realtor_by_email(self, email: str) -> dict[str, Any]:
+        """Delete a realtor account (cascading artifacts/assets/intros) and all matching invites."""
+        email_clean = email.strip().lower()
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT id FROM realtors WHERE email = ? COLLATE NOCASE",
+                (email_clean,),
+            ).fetchone()
+            deleted_realtor_id: Optional[str] = None
+            if row:
+                deleted_realtor_id = str(row["id"])
+                conn.execute("DELETE FROM realtors WHERE id = ?", (deleted_realtor_id,))
+            inv_cur = conn.execute(
+                "DELETE FROM realtor_invites WHERE email = ? COLLATE NOCASE",
+                (email_clean,),
+            )
+            conn.commit()
+            return {
+                "deleted_realtor_id": deleted_realtor_id,
+                "deleted_invites": int(inv_cur.rowcount),
+            }
+
+    def delete_realtor_by_id(self, realtor_id: str) -> dict[str, Any]:
+        """Delete a realtor account by ID (cascading all owned records) and matching invites."""
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT id, email FROM realtors WHERE id = ?",
+                (realtor_id,),
+            ).fetchone()
+            if not row:
+                return {
+                    "deleted_realtor_id": None,
+                    "email": None,
+                    "deleted_invites": 0,
+                }
+            email_clean = str(row["email"]).strip().lower()
+            conn.execute("DELETE FROM realtors WHERE id = ?", (realtor_id,))
+            inv_cur = conn.execute(
+                "DELETE FROM realtor_invites WHERE email = ? COLLATE NOCASE",
+                (email_clean,),
+            )
+            conn.commit()
+            return {
+                "deleted_realtor_id": realtor_id,
+                "email": email_clean,
+                "deleted_invites": int(inv_cur.rowcount),
+            }
+
     # ---------- Invites ----------
+
+    def list_invites(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM realtor_invites ORDER BY created_at DESC"
+            ).fetchall()
+            return [dict(r) for r in rows]
 
     def create_invite(
         self,

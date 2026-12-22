@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/style.css";
 import { format } from "date-fns";
@@ -11,6 +12,7 @@ import {
   Download,
   HardDrive,
   Plus,
+  Trash2,
   X,
 } from "lucide-react";
 import {
@@ -35,6 +37,7 @@ export function CalendarSettingsClient({
 }: {
   initialSettings: SettingsPayload;
 }) {
+  const router = useRouter();
   const [fullName, setFullName] = useState(initialSettings.realtor.full_name);
   const [agencyName, setAgencyName] = useState(
     initialSettings.realtor.agency_name
@@ -53,6 +56,29 @@ export function CalendarSettingsClient({
   const [addStart, setAddStart] = useState("10:00");
   const [addEnd, setAddEnd] = useState("13:00");
   const [showAddWindow, setShowAddWindow] = useState(false);
+
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const handleDeleteAccount = async () => {
+    setDeletingAccount(true);
+    setDeleteError(null);
+    try {
+      const res = await fetch("/api/realtor/account", { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setDeleteError(data.error || "Could not delete your account.");
+        return;
+      }
+      router.push("/realtor/login");
+      router.refresh();
+    } catch {
+      setDeleteError("Network error while deleting account.");
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
 
   const blockedDateObjects = useMemo(
     () =>
@@ -433,12 +459,17 @@ export function CalendarSettingsClient({
         <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left: Agency Details */}
           <div className="space-y-4 lg:col-span-6">
+            <p className="text-[11.5px] text-muted">
+              <span className="text-terracotta" aria-hidden="true">*</span> Required field
+            </p>
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-[12.5px] font-semibold text-ink">
                   Full Name
+                  <span className="text-terracotta" aria-hidden="true"> *</span>
                 </label>
                 <input
+                  required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13.5px]"
@@ -446,7 +477,8 @@ export function CalendarSettingsClient({
               </div>
               <div>
                 <label className="mb-1 block text-[12.5px] font-semibold text-ink">
-                  Agency / Brokerage
+                  Agency / Brokerage{" "}
+                  <span className="font-normal text-muted">(optional)</span>
                 </label>
                 <input
                   value={agencyName}
@@ -457,8 +489,10 @@ export function CalendarSettingsClient({
               <div>
                 <label className="mb-1 block text-[12.5px] font-semibold text-ink">
                   Contact Email
+                  <span className="text-terracotta" aria-hidden="true"> *</span>
                 </label>
                 <input
+                  required
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -467,7 +501,8 @@ export function CalendarSettingsClient({
               </div>
               <div>
                 <label className="mb-1 block text-[12.5px] font-semibold text-ink">
-                  Mobile / WhatsApp
+                  Mobile / WhatsApp{" "}
+                  <span className="font-normal text-muted">(optional)</span>
                 </label>
                 <input
                   value={phone}
@@ -569,6 +604,100 @@ export function CalendarSettingsClient({
           </div>
         </div>
       </section>
+
+      {/* Account Deletion (POPIA Right to Erasure) */}
+      <section className="mt-6 rounded-[20px] border border-terracotta/25 bg-[#FDF8F6]/70 p-5 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-display text-[17px] font-bold text-ink">
+              Delete Account
+            </h2>
+            <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-secondary">
+              Permanently remove your realtor profile, all Property Artifacts,
+              uploaded media, and Introductions in accordance with POPIA. This
+              action cannot be undone.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setDeleteError(null);
+              setShowDeleteModal(true);
+            }}
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[10px] border border-terracotta/40 bg-surface px-4 text-[13px] font-semibold text-terracotta transition-colors hover:bg-terracotta hover:text-white"
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+            <span>Delete Account</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Confirm Account Deletion Modal */}
+      {showDeleteModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm account deletion"
+          onClick={() => !deletingAccount && setShowDeleteModal(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-[20px] border border-subtle bg-surface p-6 shadow-xl"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-[19px] font-bold text-ink">
+                Permanently delete account?
+              </h2>
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={() => setShowDeleteModal(false)}
+                aria-label="Close modal"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-subtle text-ink hover:bg-surface-muted disabled:opacity-50"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-secondary">
+              This will permanently erase{" "}
+              <strong className="font-semibold text-ink">
+                {initialSettings.realtor.email}
+              </strong>
+              , all Property Artifacts, uploaded photos and floorplans, and
+              viewing Introductions. You will be signed out immediately.
+            </p>
+            {deleteError && (
+              <p
+                role="alert"
+                className="mt-3 rounded-lg border border-terracotta/30 bg-[#FDF8F6] px-3 py-2 text-[12.5px] font-medium text-terracotta"
+              >
+                {deleteError}
+              </p>
+            )}
+            <div className="mt-5 flex gap-2.5">
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={() => setShowDeleteModal(false)}
+                className="flex-1 rounded-[10px] border border-subtle bg-surface py-2.5 text-[13px] font-semibold text-ink hover:bg-surface-muted disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={handleDeleteAccount}
+                className="flex-1 rounded-[10px] bg-terracotta py-2.5 text-[13px] font-semibold text-white hover:bg-terracotta-hover disabled:opacity-60"
+              >
+                {deletingAccount
+                  ? "Deleting..."
+                  : "Permanently Delete Account"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Add Time Window Modal */}
       {showAddWindow && (

@@ -21,7 +21,9 @@ export function RealtorLoginClient({
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // Invite activation fields
   const [inviteCode, setInviteCode] = useState(initialCode);
@@ -42,9 +44,19 @@ export function RealtorLoginClient({
       return;
     }
 
-    if (mode === "invite" && !inviteCode.trim()) {
-      setError("Please enter the invite code issued to you.");
-      return;
+    if (mode === "invite") {
+      if (!inviteCode.trim()) {
+        setError("Please enter the invite code issued to you.");
+        return;
+      }
+      if (password.length < 8) {
+        setError("Password must be at least 8 characters.");
+        return;
+      }
+      if (!confirmPassword || password !== confirmPassword) {
+        setError("Passwords do not match. Please re-enter to confirm.");
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -152,7 +164,11 @@ export function RealtorLoginClient({
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-8 space-y-4" noValidate>
+          <p className="mt-5 text-[11.5px] text-muted">
+            <span className="text-terracotta" aria-hidden="true">*</span> Required field
+          </p>
+
+          <form onSubmit={handleSubmit} className="mt-2 space-y-4" noValidate>
             {mode === "invite" && (
               <>
                 <div>
@@ -161,6 +177,7 @@ export function RealtorLoginClient({
                     className="mb-1.5 block text-[13px] font-semibold text-ink"
                   >
                     Invite Code
+                    <span className="text-terracotta" aria-hidden="true"> *</span>
                   </label>
                   <input
                     id="realtor-invite-code"
@@ -179,7 +196,8 @@ export function RealtorLoginClient({
                       htmlFor="realtor-full-name"
                       className="mb-1.5 block text-[13px] font-semibold text-ink"
                     >
-                      Full Name
+                      Full Name{" "}
+                      <span className="font-normal text-muted">(optional)</span>
                     </label>
                     <input
                       id="realtor-full-name"
@@ -195,7 +213,8 @@ export function RealtorLoginClient({
                       htmlFor="realtor-agency-name"
                       className="mb-1.5 block text-[13px] font-semibold text-ink"
                     >
-                      Agency
+                      Agency{" "}
+                      <span className="font-normal text-muted">(optional)</span>
                     </label>
                     <input
                       id="realtor-agency-name"
@@ -216,6 +235,7 @@ export function RealtorLoginClient({
                 className="mb-1.5 block text-[13px] font-semibold text-ink"
               >
                 Work Email
+                <span className="text-terracotta" aria-hidden="true"> *</span>
               </label>
               <input
                 id="realtor-email"
@@ -236,6 +256,7 @@ export function RealtorLoginClient({
                   className="text-[13px] font-semibold text-ink"
                 >
                   {mode === "login" ? "Password" : "Create Password"}
+                  <span className="text-terracotta" aria-hidden="true"> *</span>
                 </label>
                 {mode === "login" && (
                   <button
@@ -281,6 +302,56 @@ export function RealtorLoginClient({
               </div>
             </div>
 
+            {mode === "invite" && (
+              <div>
+                <label
+                  htmlFor="realtor-confirm-password"
+                  className="mb-1.5 block text-[13px] font-semibold text-ink"
+                >
+                  Confirm Password
+                  <span className="text-terracotta" aria-hidden="true"> *</span>
+                </label>
+                <div className="relative">
+                  <input
+                    id="realtor-confirm-password"
+                    type={showConfirmPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    required
+                    minLength={8}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter your password"
+                    className={`h-11 w-full rounded-[10px] border bg-surface pl-3.5 pr-11 text-base text-ink placeholder:text-muted focus:outline-none sm:text-[14px] ${
+                      confirmPassword && password !== confirmPassword
+                        ? "border-terracotta focus:border-terracotta"
+                        : "border-subtle focus:border-terracotta"
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    aria-label={
+                      showConfirmPassword
+                        ? "Hide confirmation password"
+                        : "Show confirmation password"
+                    }
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary transition-colors hover:text-ink"
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+                {confirmPassword && password !== confirmPassword && (
+                  <p className="mt-1 text-[12px] font-medium text-terracotta">
+                    Passwords do not match.
+                  </p>
+                )}
+              </div>
+            )}
+
             {error && (
               <p
                 role="alert"
@@ -325,6 +396,7 @@ export function RealtorLoginClient({
             type="button"
             onClick={() => {
               setMode((prev) => (prev === "login" ? "invite" : "login"));
+              setConfirmPassword("");
               setError(null);
               setNotice(null);
             }}

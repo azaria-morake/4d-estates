@@ -976,19 +976,33 @@ export function ArtifactStudioClient({
               <p className="text-[12.5px] font-semibold text-ink">
                 Or add a Text Spec / Property Note
               </p>
-              <input
-                value={textSpecTitle}
-                onChange={(e) => setTextSpecTitle(e.target.value)}
-                placeholder="Spec title (e.g. Solar & Water Backup)"
-                className="h-9 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13px]"
-              />
-              <textarea
-                rows={2}
-                value={textSpecBody}
-                onChange={(e) => setTextSpecBody(e.target.value)}
-                placeholder="Paste verified notes about light, orientation, levies, or finishes..."
-                className="w-full rounded-[10px] border border-subtle bg-canvas p-2.5 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13px]"
-              />
+              <div>
+                <label className="mb-1 block text-[12px] font-semibold text-ink">
+                  Spec Title
+                  <span className="text-terracotta" aria-hidden="true"> *</span>
+                </label>
+                <input
+                  required
+                  value={textSpecTitle}
+                  onChange={(e) => setTextSpecTitle(e.target.value)}
+                  placeholder="Spec title (e.g. Solar & Water Backup)"
+                  className="h-9 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13px]"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[12px] font-semibold text-ink">
+                  Property Notes
+                  <span className="text-terracotta" aria-hidden="true"> *</span>
+                </label>
+                <textarea
+                  required
+                  rows={2}
+                  value={textSpecBody}
+                  onChange={(e) => setTextSpecBody(e.target.value)}
+                  placeholder="Paste verified notes about light, orientation, levies, or finishes..."
+                  className="w-full rounded-[10px] border border-subtle bg-canvas p-2.5 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13px]"
+                />
+              </div>
               <button
                 type="submit"
                 disabled={uploading || !textSpecTitle.trim()}
@@ -1028,55 +1042,105 @@ export function ArtifactStudioClient({
               </button>
             </div>
             <form onSubmit={handleSaveDetails} className="mt-4 space-y-3">
-              <input
-                value={editTitle}
-                onChange={(e) => setEditTitle(e.target.value)}
-                placeholder="Artifact Title"
-                className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink sm:text-[13.5px]"
-              />
-              <div className="grid grid-cols-2 gap-3">
+              <p className="text-[11.5px] text-muted">
+                <span className="text-terracotta" aria-hidden="true">*</span> Required field
+              </p>
+              <div>
+                <label className="mb-1 block text-[12.5px] font-semibold text-ink">
+                  Artifact Title
+                  <span className="text-terracotta" aria-hidden="true"> *</span>
+                </label>
                 <input
-                  value={editSuburb}
-                  onChange={(e) => setEditSuburb(e.target.value)}
-                  placeholder="Suburb"
-                  className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink sm:text-[13.5px]"
-                />
-                <input
-                  value={editPrice}
-                  onChange={(e) => setEditPrice(e.target.value)}
-                  placeholder="Price (ZAR)"
-                  className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink sm:text-[13.5px]"
+                  required
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  placeholder="Artifact Title"
+                  className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13.5px]"
                 />
               </div>
-              <input
-                value={editAddress}
-                onChange={(e) => setEditAddress(e.target.value)}
-                placeholder="Internal Address (private until viewing confirmed)"
-                className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink sm:text-[13.5px]"
-              />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-[12.5px] font-semibold text-ink">
+                    Suburb &amp; City
+                    <span className="text-terracotta" aria-hidden="true"> *</span>
+                  </label>
+                  <input
+                    required
+                    value={editSuburb}
+                    onChange={(e) => setEditSuburb(e.target.value)}
+                    placeholder="Suburb"
+                    className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13.5px]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[12.5px] font-semibold text-ink">
+                    Price (ZAR)
+                    <span className="text-terracotta" aria-hidden="true"> *</span>
+                  </label>
+                  <input
+                    required
+                    value={editPrice}
+                    onChange={(e) => setEditPrice(e.target.value)}
+                    placeholder="Price (ZAR)"
+                    className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13.5px]"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-[12.5px] font-semibold text-ink">
+                  Internal Street Address{" "}
+                  <span className="font-normal text-muted">
+                    (optional — private until viewing confirmed)
+                  </span>
+                </label>
+                <input
+                  value={editAddress}
+                  onChange={(e) => setEditAddress(e.target.value)}
+                  placeholder="Internal Address"
+                  className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13.5px]"
+                />
+              </div>
               <div className="grid grid-cols-3 gap-3">
-                <input
-                  type="number"
-                  value={editBeds}
-                  onChange={(e) => setEditBeds(e.target.value)}
-                  placeholder="Beds"
-                  className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink sm:text-[13.5px]"
-                />
-                <input
-                  type="number"
-                  step="0.5"
-                  value={editBaths}
-                  onChange={(e) => setEditBaths(e.target.value)}
-                  placeholder="Baths"
-                  className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink sm:text-[13.5px]"
-                />
-                <input
-                  type="number"
-                  value={editSize}
-                  onChange={(e) => setEditSize(e.target.value)}
-                  placeholder="Size m²"
-                  className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink sm:text-[13.5px]"
-                />
+                <div>
+                  <label className="mb-1 block text-[12.5px] font-semibold text-ink">
+                    Beds
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={editBeds}
+                    onChange={(e) => setEditBeds(e.target.value)}
+                    placeholder="Beds"
+                    className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13.5px]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[12.5px] font-semibold text-ink">
+                    Baths
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    value={editBaths}
+                    onChange={(e) => setEditBaths(e.target.value)}
+                    placeholder="Baths"
+                    className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13.5px]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[12.5px] font-semibold text-ink">
+                    Size (m²)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={editSize}
+                    onChange={(e) => setEditSize(e.target.value)}
+                    placeholder="Size m²"
+                    className="h-10 w-full rounded-[10px] border border-subtle bg-canvas px-3 text-base text-ink focus:border-terracotta focus:outline-none sm:text-[13.5px]"
+                  />
+                </div>
               </div>
               <div className="flex gap-2.5 pt-2">
                 <button

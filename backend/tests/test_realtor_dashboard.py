@@ -362,7 +362,7 @@ def test_co_tag_with_mocked_gemini_and_settings_update(tmp_path: Path) -> None:
 def test_admin_invite_dispatches_styled_email_via_resend(tmp_path: Path) -> None:
     import asyncio
     from unittest.mock import AsyncMock
-    from app.email_service import send_realtor_credentials_email
+    from app.email_service import send_realtor_invite_email
 
     client = _make_client(
         tmp_path,
@@ -414,8 +414,9 @@ def test_admin_invite_dispatches_styled_email_via_resend(tmp_path: Path) -> None
     assert "Excited to have your portfolio in Cohort #1 &amp; &lt;test&gt;!" in payload["html"]
     assert ("tak" + "atso") not in payload["html"].lower()
     assert "Thenjiwe" in payload["html"]
+    assert "Temporary Password" not in payload["html"]
 
-    # Also verify credentials email template
+    # Also verify direct send_realtor_invite_email call
     captured_calls.clear()
     settings = Settings(
         sqlite_path=str(tmp_path / "test_realtor.db"),
@@ -426,22 +427,106 @@ def test_admin_invite_dispatches_styled_email_via_resend(tmp_path: Path) -> None
     )
     with patch("app.email_service.httpx.AsyncClient", return_value=mock_http):
         status, _ = asyncio.run(
-            send_realtor_credentials_email(
+            send_realtor_invite_email(
                 settings,
                 to_email="naledi@agency.co.za",
                 full_name="Naledi Dlamini",
                 agency_name="Oakdale Realty",
                 capacity_tier="solo",
-                password="temp-pass-<99>",
-                personal_note="Welcome aboard!",
+                invite_code="4D-ABCD-2345",
+                personal_note="Welcome <aboard>!",
             )
         )
     assert status == "sent"
     assert len(captured_calls) == 1
-    cred_payload = captured_calls[0]["json"]
-    assert cred_payload["to"] == ["naledi@agency.co.za"]
-    assert cred_payload["reply_to"] == "earlyaccess@4destates.co.za"
-    assert "temp-pass-&lt;99&gt;" in cred_payload["html"]
-    assert "email=naledi%40agency.co.za" in cred_payload["html"]
-    assert ("tak" + "atso") not in cred_payload["html"].lower()
+    inv_payload = captured_calls[0]["json"]
+    assert inv_payload["to"] == ["naledi@agency.co.za"]
+    assert inv_payload["reply_to"] == "earlyaccess@4destates.co.za"
+    assert "4D-ABCD-2345" in inv_payload["html"]
+    assert "Welcome &lt;aboard&gt;!" in inv_payload["html"]
+    assert "email=naledi%40agency.co.za" in inv_payload["html"]
+    assert ("tak" + "atso") not in inv_payload["html"].lower()
+
+
+def test_self_service_and_admin_account_deletion_cascades_and_allows_reinvite(
+    tmp_path: Path,
+) -> None:
+    client = _make_client(tmp_path, backend_api_key="admin-key-123")
+    api_headers = {"X-API-Key": "admin-key-123"}
+
+    # Invite, activate, upload media, then self-delete
+    inv = client.post(
+        "/api/v1/admin/realtors/invite",
+        headers=api_headers,
+        json={"email": "repeat@agency.co.za", "full_name": "Repeat Tester"},
+    ).json()
+    act = client.post(
+        "/api/v1/realtor/auth/activate",
+        headers=api_headers,
+        json={
+            "invite_code": inv["invite_code"],
+            "email": "repeat@agency.co.za",
+            "password": "test-password-123",
+        },
+    ).json()
+    token = act["token"]
+    realtor_id = act["realtor"]["id"]
+    headers = {**api_headers, "Authorization": f"Bearer {token}"}
+
+    art = client.post(
+        "/api/v1/realtor/artifacts",
+        headers=headers,
+        json={"title": "Disposable Home", "suburb": "Sandton", "price_zar": 2_000_000},
+    ).json()
+    up = client.post(
+        f"/api/v1/realtor/artifacts/{art['id']}/assets",
+        headers=headers,
+        files={"file": ("room.png", _make_png_bytes(800, 600), "image/png")},
+        data={"asset_type": "image", "auto_co_tag": "false"},
+    )
+    assert up.status_code == 200
+    realtor_media_dir = tmp_path / "media" / realtor_id
+    assert realtor_media_dir.exists()
+
+    # Self-service deletion removes DB rows, invites, and media folder
+    del_res = client.delete("/api/v1/realtor/account", headers=headers)
+    assert del_res.status_code == 200
+    assert del_res.json()["ok"] is True
+    assert del_res.json()["deletedInvites"] == 1
+    assert not realtor_media_dir.exists()
+
+    # Old session token is immediately invalid
+    assert client.get("/api/v1/realtor/auth/me", headers=headers).status_code == 401
+
+    # Same email can be re-invited and activated cleanly
+    inv2 = client.post(
+        "/api/v1/admin/realtors/invite",
+        headers=api_headers,
+        json={"email": "repeat@agency.co.za", "full_name": "Repeat Tester 2"},
+    )
+    assert inv2.status_code == 200
+    act2 = client.post(
+        "/api/v1/realtor/auth/activate",
+        headers=api_headers,
+        json={
+            "invite_code": inv2.json()["invite_code"],
+            "email": "repeat@agency.co.za",
+            "password": "new-password-456",
+        },
+    )
+    assert act2.status_code == 200
+
+    # Admin delete requires X-API-Key
+    assert (
+        client.delete("/api/v1/admin/realtors?email=repeat@agency.co.za").status_code
+        == 401
+    )
+    admin_del = client.delete(
+        "/api/v1/admin/realtors?email=repeat@agency.co.za",
+        headers=api_headers,
+    )
+    assert admin_del.status_code == 200
+    assert admin_del.json()["deletedRealtor"] is True
+    assert admin_del.json()["deletedInvites"] == 1
+
 

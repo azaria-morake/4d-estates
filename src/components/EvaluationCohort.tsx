@@ -268,6 +268,7 @@ export function EvaluationCohort({
                             {activeRole === "home_seeker"
                               ? "Full Name"
                               : "Full Name & Agency"}
+                            <span className="text-terracotta" aria-hidden="true"> *</span>
                           </label>
                           <input
                             id="cohort-full-name"
@@ -278,8 +279,8 @@ export function EvaluationCohort({
                             onChange={(e) => setFullName(e.target.value)}
                             placeholder={
                               activeRole === "home_seeker"
-                                ? "Full Name (e.g. Azaria Morake)"
-                                : "Full Name & Agency"
+                                ? "Full Name (e.g. Azaria Morake) *"
+                                : "Full Name & Agency *"
                             }
                             className="h-11 w-full rounded-[10px] border border-subtle bg-surface px-3.5 text-base text-ink placeholder:text-muted focus:border-terracotta focus:outline-none"
                           />
@@ -294,6 +295,7 @@ export function EvaluationCohort({
                             {activeRole === "home_seeker"
                               ? "Email Address"
                               : "Work Email"}
+                            <span className="text-terracotta" aria-hidden="true"> *</span>
                           </label>
                           <input
                             id="cohort-email"
@@ -304,8 +306,8 @@ export function EvaluationCohort({
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder={
                               activeRole === "home_seeker"
-                                ? "Email Address"
-                                : "Work Email"
+                                ? "Email Address *"
+                                : "Work Email *"
                             }
                             className="h-11 w-full rounded-[10px] border border-subtle bg-surface px-3.5 text-base text-ink placeholder:text-muted focus:border-terracotta focus:outline-none"
                           />
@@ -320,6 +322,7 @@ export function EvaluationCohort({
                             {activeRole === "home_seeker"
                               ? "Preferred Location"
                               : "Active Portfolio Size"}
+                            <span className="text-terracotta" aria-hidden="true"> *</span>
                           </label>
                           <div className="relative">
                             <select
@@ -350,8 +353,8 @@ export function EvaluationCohort({
                             >
                               <option value="" disabled>
                                 {activeRole === "home_seeker"
-                                  ? "Preferred Location"
-                                  : "Active Portfolio Size"}
+                                  ? "Preferred Location *"
+                                  : "Active Portfolio Size *"}
                               </option>
                               {(activeRole === "home_seeker"
                                 ? LOCATION_OPTIONS

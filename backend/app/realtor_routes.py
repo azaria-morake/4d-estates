@@ -21,6 +21,7 @@ from .email_service import send_realtor_invite_email
 from .media_service import (
     compute_directory_bytes,
     delete_media_file,
+    delete_realtor_media,
     resolve_media_file,
     save_uploaded_asset,
 )
@@ -176,7 +177,56 @@ def realtor_me(
     return RealtorProfile(**realtor)  # type: ignore[arg-type]
 
 
-# ---------- Admin Invite Helper ----------
+@router.delete("/api/v1/realtor/account")
+def delete_own_realtor_account(
+    request: Request,
+    realtor: dict[str, object] = Depends(_get_current_realtor),
+) -> dict[str, object]:
+    settings = _get_settings(request)
+    realtor_id = str(realtor["id"])
+    result = _get_realtor_store(request).delete_realtor_by_id(realtor_id)
+    if not result["deleted_realtor_id"]:
+        raise HTTPException(status_code=404, detail="Realtor account not found.")
+    delete_realtor_media(settings.resolved_media_dir, realtor_id)
+    return {
+        "ok": True,
+        "deletedRealtorId": realtor_id,
+        "deletedInvites": result["deleted_invites"],
+    }
+
+
+# ---------- Admin Invite & Account Helpers ----------
+
+
+@router.delete("/api/v1/admin/realtors")
+def admin_delete_realtor(
+    email: str,
+    request: Request,
+    x_api_key: Optional[str] = Header(default=None),
+) -> dict[str, object]:
+    settings = _get_settings(request)
+    if not settings.backend_api_key:
+        raise HTTPException(
+            status_code=403,
+            detail="Admin API requires BACKEND_API_KEY to be configured.",
+        )
+    if x_api_key != settings.backend_api_key:
+        raise HTTPException(status_code=401, detail="Unauthorized.")
+
+    email_clean = email.strip().lower()
+    if not email_clean or "@" not in email_clean:
+        raise HTTPException(status_code=400, detail="A valid email address is required.")
+
+    result = _get_realtor_store(request).delete_realtor_by_email(email_clean)
+    deleted_id = result["deleted_realtor_id"]
+    if deleted_id:
+        delete_realtor_media(settings.resolved_media_dir, str(deleted_id))
+    return {
+        "ok": True,
+        "email": email_clean,
+        "deletedRealtor": bool(deleted_id),
+        "deletedInvites": int(result["deleted_invites"]),
+    }
 
 
 @router.post("/api/v1/admin/realtors/invite", response_model=AdminInviteResponse)

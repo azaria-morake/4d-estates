@@ -1,5 +1,6 @@
 import io
 import logging
+import shutil
 from pathlib import Path
 from typing import Optional
 
@@ -221,3 +222,23 @@ def delete_media_file(media_dir: Path, storage_url: str) -> None:
     path = resolve_media_file(media_dir, parts[0], parts[1], parts[2])
     if path is not None:
         path.unlink(missing_ok=True)
+
+
+def delete_realtor_media(media_dir: Path, realtor_id: str) -> None:
+    """Safely remove all uploaded media belonging to a realtor account."""
+    if (
+        not realtor_id
+        or ".." in realtor_id
+        or "/" in realtor_id
+        or "\\" in realtor_id
+    ):
+        return
+    base = media_dir.resolve()
+    target = (base / realtor_id).resolve()
+    try:
+        target.relative_to(base)
+    except ValueError:
+        return
+    if target == base or not target.exists():
+        return
+    shutil.rmtree(target, ignore_errors=True)
